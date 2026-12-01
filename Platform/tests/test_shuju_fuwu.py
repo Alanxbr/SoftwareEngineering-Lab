@@ -114,3 +114,29 @@ class ZhuangtaiTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class JiaoyanBianjieTest(unittest.TestCase):
+    """格式校验的边界分支。"""
+
+    def test_ziduan_shuliang_chaoguo_shangxian(self):
+        jieguo = shuju_fuwu.jiaoyan(ShujuJiaoyanRuku(
+            ziduan=[f'f{i}' for i in range(201)], yangben_shu=1))
+        self.assertFalse(jieguo['tongguo'])
+        self.assertTrue(any('200' in x for x in jieguo['wenti']))
+
+    def test_ziduan_ming_guochang(self):
+        jieguo = shuju_fuwu.jiaoyan(ShujuJiaoyanRuku(
+            ziduan=['a' * 41], yangben_shu=1))
+        self.assertFalse(jieguo['tongguo'])
+
+    def test_bu_zhichi_geshi(self):
+        jieguo = shuju_fuwu.jiaoyan(ShujuJiaoyanRuku(
+            ziduan=['age'], yangben_shu=1, geshi='xlsx'))
+        self.assertFalse(jieguo['tongguo'])
+
+    def test_yangben_shu_feizheng(self):
+        shuru = ShujuJiaoyanRuku.model_construct(
+            ziduan=['age'], yangben_shu=0, geshi='csv', biaozhun_ziduan=[])
+        jieguo = shuju_fuwu.jiaoyan(shuru)
+        self.assertFalse(jieguo['tongguo'])

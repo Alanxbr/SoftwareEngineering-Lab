@@ -51,6 +51,21 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(xiangying.status_code, 401)
         self.assertEqual(xiangying.json()['code'], 4010)
 
+    def test_tingyong_hou_token_liji_shixiao(self):
+        """账号被停用后，已签发的 token 下一次请求立即失效。"""
+        admin = self._tou('admin')
+        liebiao = self.kehu.get('/yonghu', headers=admin).json()['data']['items']
+        tid = next(x['id'] for x in liebiao if x['yonghuming'] == 'tigong1')
+        self.kehu.patch(f'/yonghu/{tid}/zhuangtai', headers=admin,
+                        json={'zhuangtai': 'tingyong'})
+        try:
+            xiangying = self.kehu.get('/yonghu/wo', headers=self._tou('tigong1'))
+            self.assertEqual(xiangying.status_code, 403)
+            self.assertEqual(xiangying.json()['code'], 4030)
+        finally:
+            self.kehu.patch(f'/yonghu/{tid}/zhuangtai', headers=admin,
+                            json={'zhuangtai': 'zhengchang'})
+
     def test_token_wuxiao_pao_401(self):
         xiangying = self.kehu.get('/xunlian',
                                   headers={'Authorization': 'Bearer abc.def.ghi'})

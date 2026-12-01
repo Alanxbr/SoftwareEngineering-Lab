@@ -42,6 +42,27 @@ class ZhuceDengluTest(unittest.TestCase):
         self.assertEqual(qingjing.exception.cuowu_ma, 4006)
         self.assertEqual(qingjing.exception.http_zhuangtai, 409)
 
+    def test_bingfa_zhuce_tongming_zhi_chenggong_yici(self):
+        """4 个线程同时注册同名账号，只能成功 1 个，其余返回 4006。"""
+        import threading
+        ming = _ming('bingfa')
+        jieguo = []
+
+        def zhuce_yici():
+            try:
+                yonghu_fuwu.zhuce(_zhanghao(ming))
+                jieguo.append(0)
+            except YewuCuowu as cuowu:
+                jieguo.append(cuowu.cuowu_ma)
+
+        xiancheng = [threading.Thread(target=zhuce_yici) for _ in range(4)]
+        for t in xiancheng:
+            t.start()
+        for t in xiancheng:
+            t.join()
+        self.assertEqual(jieguo.count(0), 1)
+        self.assertEqual(jieguo.count(4006), 3)
+
     def test_mima_tai_duan_bei_schema_jujue(self):
         with self.assertRaises(ValidationError):
             _zhanghao(_ming(), mima='123')

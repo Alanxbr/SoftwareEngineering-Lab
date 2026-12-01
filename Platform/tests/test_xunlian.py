@@ -155,3 +155,25 @@ class ChaxunTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ChakanQuanxianTest(unittest.TestCase):
+    """任务详情可见范围与启动权限。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.renwu = xunlian_fuwu.chuangjian(_yonghu('shiyong1'), _renwu())
+        cls.rid = cls.renwu['id']
+
+    def test_guanliyuan_keyi_chakan_renwu(self):
+        jieguo = xunlian_fuwu.xiangqing(_yonghu('admin'), self.rid)
+        self.assertEqual(jieguo['id'], self.rid)
+
+    def test_canjiafang_keyi_chakan_renwu(self):
+        jieguo = xunlian_fuwu.xiangqing(_yonghu('tigong1'), self.rid)
+        self.assertEqual(jieguo['id'], self.rid)
+
+    def test_feichuangjianzhe_qidong_pao_4030(self):
+        with self.assertRaises(YewuCuowu) as qingjing:
+            xunlian_fuwu.qidong(_yonghu('tigong1'), self.rid)
+        self.assertEqual(qingjing.exception.cuowu_ma, 4030)
