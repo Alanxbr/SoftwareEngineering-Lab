@@ -430,3 +430,113 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
   .denglu-you { padding: 18px; }
   .biaoge th, .biaoge td { padding: 10px 11px; }
 }
+
+/* ============================================================
+   视觉增强（2026-12）：光晕背景、层次阴影、渐变主色与细节打磨
+   只调整观感，不改变信息结构与交互
+   ============================================================ */
+
+:root {
+  --yinying: 0 1px 2px rgba(16, 24, 40, 0.04), 0 10px 30px -14px rgba(16, 24, 40, 0.22);
+  --yinying-fu: 0 2px 6px rgba(16, 24, 40, 0.05), 0 20px 44px -18px rgba(16, 24, 40, 0.28);
+  --zhuti-liang: #3b8eea;
+}
+
+body {
+  background:
+    radial-gradient(1100px 560px at 100% -8%, rgba(42, 120, 214, 0.07), transparent 62%),
+    radial-gradient(900px 520px at -8% 104%, rgba(27, 175, 122, 0.05), transparent 60%),
+    var(--beijing);
+  background-attachment: fixed;
+}
+
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.16); border-radius: 999px;
+  border: 3px solid transparent; background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 23, 42, 0.3); background-clip: content-box;
+}
+
+/* 侧边栏：更深的层次与激活指示条 */
+.cebian {
+  box-shadow: 1px 0 0 rgba(255, 255, 255, 0.04), 8px 0 32px -20px rgba(15, 23, 42, 0.5);
+}
+.pinpai-tubiao {
+  box-shadow: 0 6px 18px rgba(42, 120, 214, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.daohang-xiang { position: relative; }
+.daohang-xiang.huoyue {
+  background: linear-gradient(90deg, rgba(59, 142, 234, 0.3), rgba(42, 120, 214, 0.1));
+  box-shadow: inset 3px 0 0 var(--zhuti-liang);
+}
+.daohang-xiang.huoyue .tubiao { opacity: 1; }
+
+/* 顶栏：玻璃质感更明显 */
+.dinglan {
+  box-shadow: 0 1px 0 rgba(16, 24, 40, 0.04), 0 10px 30px -18px rgba(16, 24, 40, 0.28);
+}
+.dinglan-biaoti { letter-spacing: -0.015em; }
+.yonghu-ka { transition: box-shadow 0.15s, border-color 0.15s; }
+.yonghu-ka:hover {
+  border-color: rgba(42, 120, 214, 0.35);
+  box-shadow: 0 4px 14px -6px rgba(42, 120, 214, 0.35);
+}
+
+/* 卡片与统计卡 */
+.kapian { transition: box-shadow 0.2s ease; }
+.shuzi-ka {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.shuzi-ka::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+  background: linear-gradient(90deg, var(--zhuti-liang), var(--zhuti));
+  opacity: 0.9;
+}
+.shuzi-ka.good::before { background: linear-gradient(90deg, #35c05a, var(--chenggong)); }
+.shuzi-ka.warn::before { background: linear-gradient(90deg, #e8a92c, var(--jinggao)); }
+.shuzi-ka.bad::before { background: linear-gradient(90deg, #f06a6a, var(--yanzhong)); }
+.shuzi-ka:hover { transform: translateY(-2px); box-shadow: var(--yinying-fu); }
+.shuzi-ka .zhi { font-variant-numeric: tabular-nums; }
+
+/* 按钮 */
+.an {
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.06s;
+}
+.an:active:not(:disabled) { transform: translateY(1px); }
+.an.zhuyi {
+  background: linear-gradient(180deg, var(--zhuti-liang), var(--zhuti));
+  border-color: transparent;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08), 0 8px 18px -10px rgba(42, 120, 214, 0.55);
+}
+.an.zhuyi:hover {
+  background: linear-gradient(180deg, #2f83e3, var(--zhuti-shen));
+  box-shadow: 0 2px 4px rgba(16, 24, 40, 0.1), 0 10px 22px -10px rgba(42, 120, 214, 0.6);
+}
+
+/* 表格 */
+.biaoge th { letter-spacing: 0.04em; }
+.biaoge tbody tr { transition: background 0.12s; }
+.biaoge tbody tr:hover { background: #f7f9fc; }
+
+/* 徽标 */
+.zhuangtai { box-shadow: inset 0 0 0 1px rgba(16, 24, 40, 0.04); }
+
+/* 弹窗与提示 */
+.tanchuang {
+  box-shadow: 0 32px 80px -24px rgba(15, 23, 42, 0.5), 0 0 0 1px rgba(15, 23, 42, 0.04);
+}
+.tishi { backdrop-filter: blur(6px); }
+
+/* 页面入场 */
+.neirong > * { animation: jinru 0.26s ease-out both; }
+@keyframes jinru {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* 登录页 */
+.denglu-ka { box-shadow: 0 24px 70px -30px rgba(15, 23, 42, 0.4); }
+.denglu-biaoyu h1 { text-shadow: 0 2px 24px rgba(59, 142, 234, 0.25); }

@@ -4,9 +4,18 @@ const Pingtai = (() => {
   const TOKEN_JIAN = 'pingtai_token';
   const YONGHU_JIAN = 'pingtai_yonghu';
 
+  // localStorage 内容可能被手动改坏，解析失败时按未登录处理
+  function anquan_jiexi(zhi) {
+    try {
+      return JSON.parse(zhi);
+    } catch (e) {
+      return null;
+    }
+  }
+
   const zhuangtai = Vue.reactive({
     token: localStorage.getItem(TOKEN_JIAN) || '',
-    yonghu: JSON.parse(localStorage.getItem(YONGHU_JIAN) || 'null'),
+    yonghu: anquan_jiexi(localStorage.getItem(YONGHU_JIAN)),
     luxian: '/dashboard',
     canshu: {},
     tishi_liebiao: [],

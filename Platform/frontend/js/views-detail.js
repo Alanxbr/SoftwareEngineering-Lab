@@ -770,6 +770,10 @@ const BeifenShiTu = {
         const xiangying = await fetch('/guanli/beifen/' + encodeURIComponent(w.wenjian), {
           headers: { Authorization: 'Bearer ' + Pingtai.zhuangtai.token },
         });
+        if (xiangying.status === 401) {
+          Pingtai.tuichu();
+          throw new Error('登录已过期，请重新登录');
+        }
         if (!xiangying.ok) throw new Error('下载失败（HTTP ' + xiangying.status + '）');
         const liu = await xiangying.blob();
         const a = document.createElement('a');
