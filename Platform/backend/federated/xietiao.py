@@ -217,9 +217,7 @@ def dangqian_canshu(renwu_id: int, lunci: int) -> list[float]:
     if lunci <= 1:
         return chushi_canshu(renwu_id)
     zuixin = dao.lunci_zuixin(renwu_id)
-    if zuixin and int(zuixin['lunci_hao']) < lunci:
-        return duqu_canshu(zuixin['canshu_wenjian'])
-    if zuixin and int(zuixin['lunci_hao']) == lunci:
+    if zuixin and int(zuixin['lunci_hao']) <= lunci:
         return duqu_canshu(zuixin['canshu_wenjian'])
     return chushi_canshu(renwu_id)
 

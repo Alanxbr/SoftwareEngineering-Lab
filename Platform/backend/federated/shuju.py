@@ -65,7 +65,7 @@ def jiazai_csv(lujing: str | Path,
     return X, y
 
 
-def chaiFen(X: np.ndarray, y: np.ndarray,
+def chafen(X: np.ndarray, y: np.ndarray,
             bilv: float = 0.8) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """按比例切分训练集与本地验证集。"""
     qie = max(1, int(len(X) * bilv))

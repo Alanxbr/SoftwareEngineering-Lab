@@ -22,9 +22,9 @@ class ShujuTest(unittest.TestCase):
         np.testing.assert_array_equal(X1, X2)
         np.testing.assert_array_equal(y1, y2)
 
-    def test_chaiFen_an_8_bi_2(self):
+    def test_chafen_an_8_bi_2(self):
         X, y = shuju.shengcheng(100, 3)
-        Xxun, yxun, Xce, yce = shuju.chaiFen(X, y)
+        Xxun, yxun, Xce, yce = shuju.chafen(X, y)
         self.assertEqual(len(Xxun), 80)
         self.assertEqual(len(Xce), 20)
 

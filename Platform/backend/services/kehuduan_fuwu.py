@@ -67,6 +67,7 @@ def tijiao(yonghu: dict, renwu_id: int, shuru: KehuduanGengxinRuku) -> dict:
     """接收参与方提交的加噪模型更新。"""
     xiang = _canjia(yonghu, renwu_id)
     renwu = xiang['renwu']
+    canjia = xiang['canjia']
     if renwu['zhuangtai'] != 'xunlianzhong':
         raise YewuCuowu(CUOWU_ZHUANGTAI, '任务当前不在训练中', 409)
     if int(shuru.lunci_hao) != int(renwu['dangqian_lunci']):
@@ -77,13 +78,16 @@ def tijiao(yonghu: dict, renwu_id: int, shuru: KehuduanGengxinRuku) -> dict:
                         f'模型更新维度应为 {moxing.weidu}，实际 {len(shuru.gengxin)}')
     if not all(math.isfinite(x) for x in shuru.gengxin):
         raise YewuCuowu(CUOWU_CANSHU, '模型更新包含非法数值')
-    # 客户端不可信：服务端统一裁剪并按本轮 ε 加噪，不能依赖客户端自报的加噪结果
-    gengxin = yinsi_fuwu.jiagong(
+    # 客户端不可信：服务端统一裁剪并按本轮 ε 加噪；噪声尺度与模拟模式一致
+    # （jiagong_gaowei 按 √d 均摊），否则高维参数上噪声会把更新完全淹没
+    gengxin = yinsi_fuwu.jiagong_gaowei(
         shuru.gengxin, float(renwu['yinsipi']), float(renwu['jiancai_yuzhi']),
     )
+    # 样本数取服务端登记值，忽略客户端自报，防止伪造样本数影响加权
+    yangben_shu = int(canjia['yangben_shu'])
     dao.baocun_gengxin(
         renwu_id, int(shuru.lunci_hao), yonghu['id'], gengxin,
-        int(shuru.yangben_shu), float(shuru.sunshi), float(shuru.zhunquelv),
+        yangben_shu, float(shuru.sunshi), float(shuru.zhunquelv),
         float(shuru.haoshi),
     )
     dao.canjiafang_gengxin_zhuangtai(renwu_id, 'xunlianzhong', yonghu['id'])

@@ -23,11 +23,19 @@ def chushihua_mulu() -> None:
         mulu.mkdir(parents=True, exist_ok=True)
 
 
+_MIYAO_HUANCUN: str | None = None
+
+
 def qu_miyao() -> str:
-    """读取或生成 JWT 签名密钥。"""
+    """读取或生成 JWT 签名密钥；进程内缓存，避免每个请求都读一次文件。"""
+    global _MIYAO_HUANCUN
+    if _MIYAO_HUANCUN:
+        return _MIYAO_HUANCUN
     chushihua_mulu()
     if MIYAO_LUJING.exists():
-        return MIYAO_LUJING.read_text(encoding='utf-8').strip()
+        _MIYAO_HUANCUN = MIYAO_LUJING.read_text(encoding='utf-8').strip()
+        return _MIYAO_HUANCUN
     miyao = secrets.token_urlsafe(48)
     MIYAO_LUJING.write_text(miyao, encoding='utf-8')
+    _MIYAO_HUANCUN = miyao
     return miyao

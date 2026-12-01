@@ -40,7 +40,7 @@ class MoxingTest(unittest.TestCase):
 
     def test_xunlian_yilun_jiejiang_sunshi(self):
         X, y = shuju.shengcheng(256, 8)
-        Xxun, yxun, Xce, yce = shuju.chaiFen(X, y)
+        Xxun, yxun, Xce, yce = shuju.chafen(X, y)
         qian = self.moxing.sunshi(Xce, yce)
         for _ in range(5):
             self.moxing.xunlian_yilun(Xxun, yxun, 0.1, 16,

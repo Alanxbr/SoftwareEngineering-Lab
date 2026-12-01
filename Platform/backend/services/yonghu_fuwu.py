@@ -1,5 +1,7 @@
 """用户注册、登录与账号管理。"""
 
+import sqlite3
+
 from backend import dao
 from backend.db import YewuCuowu
 from backend.deps import CUOWU_QUANXIAN
@@ -25,9 +27,14 @@ def zhuce(shuru: ZhuceRuku, ip: str = '') -> dict:
         dao.xie_rizhi(None, '用户注册', 'yonghu', None, 'shibai',
                       f'用户名重复：{shuru.yonghuming}', ip)
         raise YewuCuowu(CUOWU_CHONGMING, '用户名已被占用', 409)
-    yonghu_id = dao.chuangjian_yonghu(
-        shuru.yonghuming, jiayi_mima(shuru.mima), shuru.youxiang, shuru.jiaose,
-    )
+    try:
+        yonghu_id = dao.chuangjian_yonghu(
+            shuru.yonghuming, jiayi_mima(shuru.mima), shuru.youxiang,
+            shuru.jiaose,
+        )
+    except sqlite3.IntegrityError:
+        # 并发注册同名账号时，唯一约束兜底，仍然按“用户名被占用”返回
+        raise YewuCuowu(CUOWU_CHONGMING, '用户名已被占用', 409)
     dao.xie_rizhi(yonghu_id, '用户注册', 'yonghu', yonghu_id, 'chenggong',
                   f'角色：{shuru.jiaose}', ip)
     return {'id': yonghu_id, 'yonghuming': shuru.yonghuming,

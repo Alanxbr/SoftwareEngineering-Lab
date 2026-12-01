@@ -3,6 +3,8 @@
 import time
 import unittest
 
+import numpy as np
+
 from backend import dao
 from backend.db import YewuCuowu
 from backend.schemas import CanjiafangRuku, KehuduanGengxinRuku, RenwuRuku
@@ -69,11 +71,12 @@ class ZhenshiMoshiTest(unittest.TestCase):
 
     def test_04_shuangfang_tijiao_hou_wan_cheng(self):
         self._deng_lunci()
-        for ming, yangben in (('tigong1', 12000), ('tigong2', 8600)):
+        # 客户端故意自报 1 条样本，服务端应改用登记的样本数
+        for ming in ('tigong1', 'tigong2'):
             kehuduan_fuwu.tijiao(_yonghu(ming), self.renwu_id,
                                  KehuduanGengxinRuku(
                                      lunci_hao=1, gengxin=[0.01] * WEIDU,
-                                     yangben_shu=yangben, sunshi=0.5,
+                                     yangben_shu=1, sunshi=0.5,
                                      zhunquelv=0.7, haoshi=0.1))
         for _ in range(100):
             renwu = dao.renwu_an_id(self.renwu_id)
@@ -85,8 +88,15 @@ class ZhenshiMoshiTest(unittest.TestCase):
         # 服务端必须自己加噪：入库的更新不能等于客户端上传的裁剪值
         gengxin = dao.gengxin_liechu(self.renwu_id, 1)
         self.assertEqual(len(gengxin), 2)
+        dengji = {'tigong1': 12000, 'tigong2': 8600}
         for xiang in gengxin:
             self.assertNotAlmostEqual(xiang['gengxin'][0], 0.01, places=6)
+            # 样本数取服务端登记值，忽略客户端自报
+            self.assertEqual(int(xiang['yangben_shu']),
+                             dengji[xiang['yonghuming']])
+            # 噪声尺度应与模拟模式一致（按 √d 均摊），
+            # 若误用逐维 C/ε，178 维的噪声 L2 范数会达到 30 以上
+            self.assertLess(np.linalg.norm(xiang['gengxin']), 10.0)
 
     def test_07_yangben_shu_chaoshangxian_pao_cuowu(self):
         from pydantic import ValidationError

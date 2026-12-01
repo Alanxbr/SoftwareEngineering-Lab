@@ -21,7 +21,7 @@ def moni_xunlian(quanju_canshu: list[float], yangben_shu: int, zhongzi: int,
     kaishi = time.time()
     yangben = min(max(64, yangben_shu), YANGBEN_SHANGXIAN)
     X, y = shuju.shengcheng(yangben, zhongzi)
-    Xxun, yxun, Xce, yce = shuju.chaiFen(X, y)
+    Xxun, yxun, Xce, yce = shuju.chafen(X, y)
     moxing = MlpMoxing(zhongzi=zhongzi)
     moxing.she_canshu(quanju_canshu)
     suijishu = np.random.default_rng(zhongzi + 17)

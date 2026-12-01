@@ -75,7 +75,8 @@ class RenwuRuku(BaseModel):
     jiancai_yuzhi: float = Field(gt=0, le=100, default=1.0)
     yusuan_shangxian: float = Field(gt=0, le=100, default=5.0)
     yunxing_moshi: Literal['moni', 'zhenshi'] = 'moni'
-    canjia: list[CanjiafangRuku] = Field(min_length=1)
+    # 限制参与方数量，避免一次创建几千个参与方拖垮创建与训练流程
+    canjia: list[CanjiafangRuku] = Field(min_length=1, max_length=20)
 
     @field_validator('canjia')
     @classmethod
