@@ -161,8 +161,30 @@ class ShujuFuwuBianjieTest(unittest.TestCase):
             shuju_fuwu.gengxin_zhuangtai(_yonghu('tigong1'), 999999, 'yitingyong')
         self.assertEqual(e.exception.cuowu_ma, 4040)
 
+    def test_jiaoyan_biaozhun_ziduan_quan_dou_cunzai(self):
+        # 变异/分支覆盖补测：biaozhun_ziduan 非空但全部存在，不应报缺失
+        jieguo = shuju_fuwu.jiaoyan(ShujuJiaoyanRuku(
+            ziduan=['age', 'label'], yangben_shu=10, geshi='csv',
+            biaozhun_ziduan=['age', 'label']))
+        self.assertTrue(jieguo['tongguo'])
+        self.assertEqual(jieguo['wenti'], [])
+
 
 class XunlianFuwuBianjieTest(unittest.TestCase):
+    def test_xiangqing_wu_lunci(self):
+        # 分支覆盖补测：没有任何轮次时详情接口不应访问轮次字段
+        rid = _xin_renwu('无轮次详情')
+        jieguo = xunlian_fuwu.xiangqing(_yonghu('shiyong1'), rid)
+        self.assertEqual(jieguo['lunci'], [])
+        self.assertEqual(jieguo['jindu'], 0.0)
+
+    def test_xiangqing_lunci_wu_canshu_wenjian(self):
+        # 分支覆盖补测：轮次记录存在但参数文件为空时跳过 basename
+        rid = _xin_renwu('轮次无参数字段')
+        dao.charu_lunci(rid, 1, 1.0, 0.5, 0.1, '', 1)
+        jieguo = xunlian_fuwu.xiangqing(_yonghu('shiyong1'), rid)
+        self.assertEqual(jieguo['lunci'][0]['canshu_wenjian'], '')
+
     def test_chuangjian_ling_canjiafang(self):
         shuru = RenwuRuku.model_construct(
             mingcheng='空参与方', moxing_leixing='mlp_8_16_2', lunshu=1,
