@@ -120,8 +120,10 @@ def beifen(caozuozhe: dict, ip: str = '') -> dict:
     """使用 SQLite 在线备份 API 生成一致性备份。"""
     _yaoqiu_guanli(caozuozhe)
     BEIFEN_MULU.mkdir(parents=True, exist_ok=True)
-    shijian = datetime.now().strftime('%Y%m%d_%H%M%S')
-    mubiao = BEIFEN_MULU / f'pingtai_{shijian}.db'
+    xianzai = datetime.now()
+    shijian = xianzai.strftime('%Y%m%d_%H%M%S')
+    # 文件名加微秒，避免同一秒内连续备份互相覆盖
+    mubiao = BEIFEN_MULU / f'pingtai_{shijian}_{xianzai.strftime("%f")}.db'
     yuan = sqlite3.connect(str(SHUJUKU_LUJING), timeout=30)
     try:
         mudb = sqlite3.connect(str(mubiao))

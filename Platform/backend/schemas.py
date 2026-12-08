@@ -14,7 +14,8 @@ class ZhuceRuku(BaseModel):
     @field_validator('yonghuming')
     @classmethod
     def jiancha_yonghuming(cls, zhi: str) -> str:
-        if not all(c.isalnum() or c in '_-' for c in zhi):
+        # isalnum() 对中文也返回 True，必须限定 ASCII 才符合接口约定
+        if not all(c.isascii() and (c.isalnum() or c in '_-') for c in zhi):
             raise ValueError('用户名只能包含字母、数字、下划线和短横线')
         return zhi
 

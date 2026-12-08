@@ -55,11 +55,13 @@ def jiazai_csv(lujing: str | Path,
             biaoqian.append(int(shuzhi[-1]))
     if not tezheng:
         raise ValueError('CSV 中没有可用的数值样本')
-    X = np.asarray(tezheng, dtype=float)
-    if X.shape[1] < weidu:
-        X = np.pad(X, ((0, 0), (0, weidu - X.shape[1])))
-    elif X.shape[1] > weidu:
-        X = X[:, :weidu]
+    # 各行特征数可能不一致，逐行对齐到模型输入维度
+    duiqi = []
+    for xing in tezheng:
+        if len(xing) < weidu:
+            xing = xing + [0.0] * (weidu - len(xing))
+        duiqi.append(xing[:weidu])
+    X = np.asarray(duiqi, dtype=float)
     y = np.asarray(biaoqian, dtype=int)
     y = np.where(y > 0, 1, 0)
     return X, y
