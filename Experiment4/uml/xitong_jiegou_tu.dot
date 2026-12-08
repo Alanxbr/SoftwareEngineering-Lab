@@ -51,6 +51,6 @@ digraph jiegou {
   IL -> BL [label=" 调用业务服务 "];
   BL -> DL [label=" 读写业务数据 "];
   BL -> FL [label=" 下发训练配置\n回收训练结果 "];
-  FL -> LOCAL [label=" 原始数据不出本地 ", dir=back, style=dashed];
-  FL -> DL [label=" 保存模型参数文件 ", style=dashed];
+  FL -> LOCAL [label=" 原始数据不出本地 ", dir=back, style=dashed, labeldistance=1.8];
+  FL -> DL [label=" 保存模型参数文件 ", style=dashed, labeldistance=1.8];
 }

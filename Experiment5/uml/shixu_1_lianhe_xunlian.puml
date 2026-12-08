@@ -1,4 +1,5 @@
 @startuml
+skinparam dpi 200
 skinparam shadowing false
 skinparam defaultFontName Microsoft YaHei
 skinparam sequenceMessageAlign left
