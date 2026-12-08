@@ -31,7 +31,7 @@ Platform/
 │   ├── deps.py             登录态、角色校验、客户端 IP
 │   ├── xiangying.py        统一响应结构 {code, message, data}
 │   ├── seed.py             首次启动写入演示账号、数据集与训练任务（带版本升级）
-│   ├── routers/            HTTP 接口层（7 个路由模块，32 个接口）
+│   ├── routers/            HTTP 接口层（7 个路由模块，31 个业务接口，另含首页 1 条）
 │   ├── services/           业务层（用户、数据、训练、隐私、管理、系统）
 │   └── federated/          联邦训练：模型、数据合成、本地模拟、协调器
 ├── frontend/               单页前端（由 FastAPI 直接托管）
