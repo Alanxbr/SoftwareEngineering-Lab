@@ -7,6 +7,8 @@ const CaidanXiang = [
       { lujing: '/dashboard', ming: '工作台', tubiao: '📊', zujian: GongzuoTaiShiTu },
       { lujing: '/tasks', ming: '训练任务', tubiao: '🔁', zujian: XunlianRenwuShiTu },
       { lujing: '/datasets', ming: '数据集', tubiao: '🗂', zujian: ShujuJiShiTu },
+      { lujing: '/models', ming: '模型对比', tubiao: '🧠', zujian: MoxingDuibiShiTu },
+      { lujing: '/privacy', ming: '隐私报表', tubiao: '🔐', zujian: YinsiBaobiaoShiTu },
     ],
   },
   {
@@ -19,13 +21,17 @@ const CaidanXiang = [
     fen: '系统管理',
     xiang: [
       { lujing: '/admin/users', ming: '用户管理', tubiao: '👥', zujian: YonghuGuanliShiTu, jiaose: ['guanliyuan'] },
+      { lujing: '/admin/import', ming: '用户导入', tubiao: '📥', zujian: YonghuDaoruShiTu, jiaose: ['guanliyuan'] },
       { lujing: '/admin/logs', ming: '系统日志', tubiao: '📋', zujian: RizhiShiTu, jiaose: ['guanliyuan'] },
       { lujing: '/admin/backups', ming: '数据备份', tubiao: '💾', zujian: BeifenShiTu, jiaose: ['guanliyuan'] },
+      { lujing: '/admin/config', ming: '系统配置', tubiao: '⚙️', zujian: XitongPeizhiShiTu, jiaose: ['guanliyuan'] },
+      { lujing: '/admin/schedule', ming: '调度面板', tubiao: '📈', zujian: TiaoduMianbanShiTu, jiaose: ['guanliyuan'] },
     ],
   },
   {
     fen: '其他',
     xiang: [
+      { lujing: '/help', ming: '帮助中心', tubiao: '❓', zujian: BangzhuShiTu },
       { lujing: '/about', ming: '关于平台', tubiao: 'ℹ️', zujian: GuanyuShiTu },
     ],
   },
@@ -50,6 +56,9 @@ const App = {
       const l = this.lujing;
       if (/^\/tasks\/\d+$/.test(l)) {
         return { biaoti: '任务详情', zujian: RenwuXiangqingShiTu, jiaose: null };
+      }
+      if (/^\/datasets\/\d+$/.test(l)) {
+        return { biaoti: '数据集详情', zujian: ShujuXiangqingShiTu, jiaose: null };
       }
       const xiang = CaidanXiang.flatMap((f) => f.xiang).find((x) => x.lujing === l);
       if (xiang && (!xiang.jiaose || xiang.jiaose.includes(this.jiaose))) {
@@ -131,7 +140,7 @@ const App = {
         <template v-for="fen in caidan" :key="fen.fen">
           <div class="daohang-fen">{{ fen.fen }}</div>
           <button v-for="x in fen.xiang" :key="x.lujing" class="daohang-xiang"
-                  :class="{ huoyue: lujing === x.lujing || (x.lujing === '/tasks' && lujing.startsWith('/tasks/')) }"
+                  :class="{ huoyue: lujing === x.lujing || (x.lujing === '/tasks' && lujing.startsWith('/tasks/')) || (x.lujing === '/datasets' && lujing.startsWith('/datasets/')) }"
                   @click="tiaozhuan(x.lujing)">
             <span class="tubiao">{{ x.tubiao }}</span>
             <span class="ming">{{ x.ming }}</span>

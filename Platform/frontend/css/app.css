@@ -540,3 +540,37 @@ body {
 /* 登录页 */
 .denglu-ka { box-shadow: 0 24px 70px -30px rgba(15, 23, 42, 0.4); }
 .denglu-biaoyu h1 { text-shadow: 0 2px 24px rgba(59, 142, 234, 0.25); }
+
+
+/* ---------- 扩展页面：模型对比 / 隐私报表 / 配置 / 导入 / 调度 / 帮助 ---------- */
+.zhibiao-ge {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px; margin: 12px 0;
+}
+.zhibiao-ka {
+  background: var(--zhi-qian, #f7f9fc); border: 1px solid var(--bian, #e3e9f2);
+  border-radius: 12px; padding: 14px 16px;
+}
+.zhibiao-ka .zhi {
+  font-size: 26px; font-weight: 700; color: var(--zhuwen, #1f2d3d);
+  margin: 6px 0; font-variant-numeric: tabular-nums;
+}
+.zhibiao-ka .fu { color: var(--ruowen, #7a8699); font-size: 12px; }
+.daoru-qu {
+  width: 100%; font-family: Consolas, 'Courier New', monospace;
+  font-size: 12px; line-height: 1.6; resize: vertical;
+}
+.yuanshi-zhibiao {
+  background: #0f172a; color: #cbd5e1; padding: 14px; border-radius: 10px;
+  font-size: 12px; max-height: 320px; overflow: auto; white-space: pre-wrap;
+}
+.wenda { padding: 12px 0; border-bottom: 1px dashed var(--bian, #e3e9f2); }
+.wenda:last-child { border-bottom: none; }
+.wenda .wen { font-weight: 600; margin-bottom: 6px; color: var(--zhuwen, #1f2d3d); }
+.wenda .da { color: var(--ciwen, #4b5563); line-height: 1.7; font-size: 13.5px; }
+.ziduan-zu { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.ziduan-pian {
+  background: var(--zhuti-qian, #eef4ff); color: var(--zhuti-shen, #2b5cad);
+  border-radius: 999px; padding: 3px 10px; font-size: 12px;
+  font-family: Consolas, monospace;
+}
