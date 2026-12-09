@@ -128,5 +128,12 @@ class XunlianTongzhiTest(unittest.TestCase):
                 break
             time.sleep(0.1)
             renwu = dao.renwu_an_id(rid)
-        lie = notice.liechu(u)
-        self.assertTrue(any('训练完成' in x['biaoti'] for x in lie['items']))
+        # 后台线程写通知比状态迁移略晚，轮询等待一下
+        you = False
+        for _ in range(30):
+            lie = notice.liechu(u)
+            if any('训练完成' in x['biaoti'] for x in lie['items']):
+                you = True
+                break
+            time.sleep(0.1)
+        self.assertTrue(you)
