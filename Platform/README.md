@@ -31,13 +31,18 @@ Platform/
 │   ├── deps.py             登录态、角色校验、客户端 IP
 │   ├── xiangying.py        统一响应结构 {code, message, data}
 │   ├── seed.py             首次启动写入演示账号、数据集与训练任务（带版本升级）
-│   ├── routers/            HTTP 接口层（8 个路由模块，42 个业务接口，另含首页 1 条）
+│   ├── routers/            HTTP 接口层（9 个路由模块，54 个业务接口，另含首页 1 条）
 │   ├── services/           业务层（用户、数据、训练、隐私、管理、系统）
 │   ├── federated/          联邦训练：模型、数据合成、本地模拟、协调器
 │   ├── ml/                 多模型：逻辑回归、宽 MLP、决策树、CNN、注册表与超参
 │   ├── pipeline/           数据管道：读取、清洗、标准化、脱敏、质量报告
 │   ├── privacy/            RDP 隐私会计
-│   └── realtime/           事件总线与 SSE 进度推送
+│   ├── realtime/           事件总线与 SSE 进度推送
+│   ├── scheduler/          任务队列与调度：优先级、重试、超时、断点续训
+│   ├── features/           特征工程与数据契约
+│   ├── evaluation/         模型离线评估
+│   ├── notice.py           站内通知
+│   └── jiankong.py         运行指标
 ├── cli/                    命令行客户端（python -m cli.pingtai）
 ├── frontend/               单页前端（由 FastAPI 直接托管）
 │   ├── index.html
