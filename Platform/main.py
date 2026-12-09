@@ -20,12 +20,16 @@ from backend.config import QIANDUAN_MULU, ZIDONG_DIAODU, chushihua_mulu
 from backend.db import YewuCuowu
 from backend.scheduler import diaoduqi
 from backend.routers import (
+    catalog,
     gongzuotai,
     guanli,
     kehuduan,
     liushi,
+    ops,
+    piliang,
     shuju,
     tongzhi,
+    wenjian,
     xitong,
     xunlian,
     yonghu,
@@ -115,7 +119,8 @@ async def weizhi_yichang(request: Request, cuowu: Exception) -> JSONResponse:
 
 for lu in (yonghu.router, shuju.router, xunlian.router, kehuduan.router,
            gongzuotai.router, xitong.router, guanli.router, liushi.router,
-           tongzhi.router):
+           tongzhi.router, ops.router, wenjian.router, piliang.router,
+           catalog.router):
     app.include_router(lu)
 
 

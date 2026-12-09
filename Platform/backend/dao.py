@@ -495,6 +495,148 @@ def qingli_guoqi_shua_xin() -> int:
         "WHERE guoqi_shijian <= datetime('now', 'localtime')")
 
 
+# ---------------------------------------------------------------- 模板
+def moban_chuangjian(yonghu_id: int, mingcheng: str, peizhi: str) -> int:
+    return zhixing(
+        'INSERT INTO renwu_moban (yonghu_id, mingcheng, peizhi) '
+        'VALUES (?, ?, ?)', (yonghu_id, mingcheng, peizhi))
+
+
+def moban_liechu(yonghu_id: int | None = None) -> list[dict]:
+    if yonghu_id is None:
+        return chaxun_duo('SELECT * FROM renwu_moban ORDER BY id DESC')
+    return chaxun_duo(
+        'SELECT * FROM renwu_moban WHERE yonghu_id = ? ORDER BY id DESC',
+        (yonghu_id,))
+
+
+def moban_an_id(moban_id: int) -> dict | None:
+    return chaxun_yi('SELECT * FROM renwu_moban WHERE id = ?', (moban_id,))
+
+
+def moban_shanchu(moban_id: int, yonghu_id: int) -> int:
+    return zhixing_hang(
+        'DELETE FROM renwu_moban WHERE id = ? AND yonghu_id = ?',
+        (moban_id, yonghu_id))
+
+
+# ---------------------------------------------------------------- 告警
+def gaojing_guize_liechu(qiyong: bool | None = None) -> list[dict]:
+    if qiyong is None:
+        return chaxun_duo('SELECT * FROM gaojing_guize ORDER BY id')
+    return chaxun_duo(
+        'SELECT * FROM gaojing_guize WHERE qiyong = ? ORDER BY id',
+        (1 if qiyong else 0,))
+
+
+def gaojing_guize_an_id(guize_id: int) -> dict | None:
+    return chaxun_yi('SELECT * FROM gaojing_guize WHERE id = ?', (guize_id,))
+
+
+def gaojing_guize_chuangjian(mingcheng: str, zhibiao: str, bijiao: str,
+                             yuzhi: float, jibie: str, qiyong: bool) -> int:
+    return zhixing(
+        'INSERT INTO gaojing_guize (mingcheng, zhibiao, bijiao, yuzhi, '
+        'jibie, qiyong) VALUES (?, ?, ?, ?, ?, ?)',
+        (mingcheng, zhibiao, bijiao, yuzhi, jibie, 1 if qiyong else 0))
+
+
+def gaojing_guize_gengxin(guize_id: int, mingcheng: str, zhibiao: str,
+                          bijiao: str, yuzhi: float, jibie: str,
+                          qiyong: bool) -> int:
+    return zhixing_hang(
+        'UPDATE gaojing_guize SET mingcheng = ?, zhibiao = ?, bijiao = ?, '
+        'yuzhi = ?, jibie = ?, qiyong = ? WHERE id = ?',
+        (mingcheng, zhibiao, bijiao, yuzhi, jibie, 1 if qiyong else 0,
+         guize_id))
+
+
+def gaojing_guize_shanchu(guize_id: int) -> int:
+    return zhixing_hang('DELETE FROM gaojing_guize WHERE id = ?', (guize_id,))
+
+
+def gaojing_jilu_charu(guize_id: int, zhibiao_zhi: float, xiaoxi: str) -> int:
+    return zhixing(
+        'INSERT INTO gaojing_jilu (guize_id, zhibiao_zhi, xiaoxi) '
+        'VALUES (?, ?, ?)', (guize_id, zhibiao_zhi, xiaoxi))
+
+
+def gaojing_jilu_liechu(guize_id: int | None = None,
+                        shuliang: int = 50) -> list[dict]:
+    if guize_id is None:
+        return chaxun_duo(
+            'SELECT j.*, g.mingcheng FROM gaojing_jilu j '
+            'JOIN gaojing_guize g ON g.id = j.guize_id '
+            'ORDER BY j.id DESC LIMIT ?', (shuliang,))
+    return chaxun_duo(
+        'SELECT j.*, g.mingcheng FROM gaojing_jilu j '
+        'JOIN gaojing_guize g ON g.id = j.guize_id '
+        'WHERE j.guize_id = ? ORDER BY j.id DESC LIMIT ?',
+        (guize_id, shuliang))
+
+
+# ---------------------------------------------------------------- 模型版本
+def banben_chuangjian(renwu_id: int, lunci_hao: int, mingcheng: str,
+                      canshu_wenjian: str, zhunquelv: float, sunshi: float,
+                      biaoqian: str) -> int:
+    return zhixing(
+        'INSERT INTO moxing_banben (renwu_id, lunci_hao, mingcheng, '
+        'canshu_wenjian, zhunquelv, sunshi, biaoqian) '
+        'VALUES (?, ?, ?, ?, ?, ?, ?)',
+        (renwu_id, lunci_hao, mingcheng, canshu_wenjian, zhunquelv, sunshi,
+         biaoqian))
+
+
+def banben_liechu(renwu_id: int | None = None) -> list[dict]:
+    if renwu_id is None:
+        return chaxun_duo(
+            'SELECT b.*, r.mingcheng AS renwu_ming FROM moxing_banben b '
+            'JOIN xunlian_renwu r ON r.id = b.renwu_id ORDER BY b.id DESC')
+    return chaxun_duo(
+        'SELECT b.*, r.mingcheng AS renwu_ming FROM moxing_banben b '
+        'JOIN xunlian_renwu r ON r.id = b.renwu_id '
+        'WHERE b.renwu_id = ? ORDER BY b.id DESC', (renwu_id,))
+
+
+def banben_an_id(banben_id: int) -> dict | None:
+    return chaxun_yi(
+        'SELECT b.*, r.mingcheng AS renwu_ming, r.moxing_leixing '
+        'FROM moxing_banben b JOIN xunlian_renwu r ON r.id = b.renwu_id '
+        'WHERE b.id = ?', (banben_id,))
+
+
+def banben_shanchu(banben_id: int) -> int:
+    return zhixing_hang('DELETE FROM moxing_banben WHERE id = ?',
+                        (banben_id,))
+
+
+# ---------------------------------------------------------------- 实验
+def shiyan_chuangjian(yonghu_id: int, mingcheng: str, canshu: str,
+                      zhibiao: str, biaoqian: str) -> int:
+    return zhixing(
+        'INSERT INTO shiyan (yonghu_id, mingcheng, canshu, zhibiao, biaoqian) '
+        'VALUES (?, ?, ?, ?, ?)', (yonghu_id, mingcheng, canshu, zhibiao,
+                                   biaoqian))
+
+
+def shiyan_liechu(yonghu_id: int | None = None) -> list[dict]:
+    if yonghu_id is None:
+        return chaxun_duo('SELECT * FROM shiyan ORDER BY id DESC')
+    return chaxun_duo(
+        'SELECT * FROM shiyan WHERE yonghu_id = ? ORDER BY id DESC',
+        (yonghu_id,))
+
+
+def shiyan_an_id(shiyan_id: int) -> dict | None:
+    return chaxun_yi('SELECT * FROM shiyan WHERE id = ?', (shiyan_id,))
+
+
+def shiyan_shanchu(shiyan_id: int, yonghu_id: int) -> int:
+    return zhixing_hang(
+        'DELETE FROM shiyan WHERE id = ? AND yonghu_id = ?',
+        (shiyan_id, yonghu_id))
+
+
 def tongzhi_charu(yonghu_id: int, biaoti: str, neirong: str = '',
                   leixing: str = 'info') -> int:
     return zhixing(

@@ -113,6 +113,78 @@ class PeizhiRuku(BaseModel):
     zhi: str = Field(min_length=1, max_length=200)
 
 
+class MobanCongRenwuRuku(BaseModel):
+    renwu_id: int
+    mingcheng: str = Field(min_length=1, max_length=64)
+
+
+class MobanYingyongRuku(BaseModel):
+    mingcheng: str | None = Field(default=None, max_length=64)
+
+
+class GaojingRuku(BaseModel):
+    mingcheng: str = Field(min_length=1, max_length=64)
+    zhibiao: Literal['yichang_renwu', 'bingfa', 'cuowu_5xx',
+                     'dengdai_duilie'] = 'yichang_renwu'
+    bijiao: Literal['>', '>=', '<', '<='] = '>'
+    yuzhi: float = Field(ge=0)
+    jibie: Literal['info', 'warn', 'bad'] = 'warn'
+    qiyong: bool = True
+
+
+class BanbenRuku(BaseModel):
+    renwu_id: int
+    lunci_hao: int = Field(gt=0, le=1000)
+    mingcheng: str = Field(min_length=1, max_length=64)
+    biaoqian: str = Field(default='', max_length=200)
+
+
+class ShiyanRuku(BaseModel):
+    mingcheng: str = Field(min_length=1, max_length=64)
+    canshu: dict = Field(default_factory=dict)
+    zhibiao: dict = Field(default_factory=dict)
+    biaoqian: str = Field(default='', max_length=200)
+
+
+class YuceRuku(BaseModel):
+    banben_id: int
+    tezheng: list[float] = Field(min_length=1, max_length=1000)
+
+
+class IdsRuku(BaseModel):
+    ids: list[int] = Field(min_length=1, max_length=50)
+
+
+class WenjianRuku(BaseModel):
+    neirong: str = Field(min_length=1, max_length=8_000_000)
+    geshi: str = Field(default='csv', max_length=10)
+
+
+class TongzhiMobanRuku(BaseModel):
+    mingcheng: str = Field(min_length=1, max_length=64)
+    biaoti: str = Field(min_length=1, max_length=120)
+    neirong: str = Field(default='', max_length=500)
+    leixing: Literal['info', 'warn', 'bad', 'good'] = 'info'
+
+
+class PiliangShujuRuku(BaseModel):
+    xiang: list[dict] = Field(min_length=1, max_length=50)
+
+
+class PiliangBanbenRuku(BaseModel):
+    xiang: list[dict] = Field(min_length=1, max_length=50)
+
+
+class GonggaoRuku(BaseModel):
+    biaoti: str = Field(min_length=1, max_length=120)
+    neirong: str = Field(default='', max_length=2000)
+    qiyong: bool = True
+
+
+class PianhaoRuku(BaseModel):
+    zhi: str = Field(min_length=0, max_length=100)
+
+
 class PaiduiRuku(BaseModel):
     youxian: int = Field(ge=1, le=10, default=5)
     qishi_lunci: int = Field(ge=0, le=1000, default=0)

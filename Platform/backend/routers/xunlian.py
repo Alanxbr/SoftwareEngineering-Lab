@@ -1,8 +1,9 @@
 """联邦训练任务接口。"""
 
 from fastapi import APIRouter, Depends, Query, Request
+from fastapi.responses import HTMLResponse
 
-from backend import xiangying
+from backend import diagnose, report, xiangying
 from backend.deps import dangqian_yonghu, kehu_ip
 from backend.schemas import PaiduiRuku, RenwuRuku
 from backend.scheduler import duilie_fuwu
@@ -24,6 +25,17 @@ def liechu(zhuangtai: str = '', ye: int = Query(1, ge=1),
            meiye: int = Query(20, ge=1, le=100),
            yonghu: dict = Depends(dangqian_yonghu)):
     return xiangying.chenggong(xunlian_fuwu.liechu(yonghu, zhuangtai, ye, meiye))
+
+
+@router.get('/duibi')
+def renwu_duibi(ids: str = '', yonghu: dict = Depends(dangqian_yonghu)):
+    """多个任务的曲线与最终指标对比，ids 用逗号分隔。"""
+    id_list = [int(x) for x in ids.split(',') if x.strip().isdigit()]
+    try:
+        return xiangying.chenggong(diagnose.renwu_duibi(yonghu, id_list))
+    except ValueError as e:
+        from backend.db import YewuCuowu
+        raise YewuCuowu(4005, str(e))
 
 
 @router.get('/duilie')
@@ -95,3 +107,9 @@ def pinggu_zonglan(renwu_id: int, yonghu: dict = Depends(dangqian_yonghu)):
     """逐轮离线评估，返回指标的轮次变化。"""
     from backend.evaluation import pinggu_zonglan
     return xiangying.chenggong(pinggu_zonglan(yonghu, renwu_id))
+
+
+@router.get('/{renwu_id}/baogao', response_class=HTMLResponse)
+def baogao(renwu_id: int, yonghu: dict = Depends(dangqian_yonghu)):
+    """生成独立 HTML 训练报告（内嵌 SVG 曲线）。"""
+    return HTMLResponse(report.renwu_baogao(yonghu, renwu_id))

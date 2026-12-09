@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse, PlainTextResponse
 
-from backend import jiankong, xiangying
+from backend import diagnose, jiankong, xiangying
 from backend.quanxian import yaoqiu_quanxian
 from backend.schemas import PeizhiRuku
 from backend.services import xitong_fuwu
@@ -31,6 +31,12 @@ def xinxi():
 def metrics():
     """Prometheus 文本格式的运行指标。"""
     return PlainTextResponse(jiankong.jiankong.wenben())
+
+
+@router.get('/zijian')
+def zijian():
+    """系统自检：数据库、目录、密钥、任务与并发。"""
+    return xiangying.chenggong(diagnose.zijian())
 
 
 @router.get('/peizhi')

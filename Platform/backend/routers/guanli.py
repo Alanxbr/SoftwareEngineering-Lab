@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import FileResponse
 
-from backend import xiangying
+from backend import audit, xiangying
 from backend.deps import dangqian_yonghu, kehu_ip
 from backend.schemas import DaoruRuku, GuanliRenwuRuku, GuanliYonghuRuku
 from backend.services import guanli_fuwu
@@ -23,6 +23,21 @@ def yonghu_gengxin(yonghu_id: int, shuru: GuanliYonghuRuku, request: Request,
     jieguo = guanli_fuwu.yonghu_gengxin(
         yonghu, yonghu_id, shuru.zhuangtai, kehu_ip(request))
     return xiangying.chenggong(jieguo, '账号状态已更新')
+
+
+@router.get('/audit/daochu')
+def audit_daochu(leixing: str = '', jieguo: str = '', yonghuming: str = '',
+                 kaishi: str = '', jieshu: str = '',
+                 yonghu: dict = Depends(dangqian_yonghu)):
+    """导出审计日志 CSV（最多 5000 条）。"""
+    return xiangying.chenggong(
+        audit.daochu(yonghu, leixing, jieguo, yonghuming, kaishi, jieshu),
+        '导出完成')
+
+
+@router.get('/audit/tongji')
+def audit_tongji(yonghu: dict = Depends(dangqian_yonghu)):
+    return xiangying.chenggong(audit.tongji(yonghu))
 
 
 @router.get('/yonghu/daochu')

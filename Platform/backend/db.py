@@ -169,6 +169,81 @@ CREATE TABLE IF NOT EXISTS tongzhi (
     chuangjian_shijian TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_tongzhi_yonghu ON tongzhi(yonghu_id, yidu);
+
+CREATE TABLE IF NOT EXISTS renwu_moban (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    yonghu_id INTEGER NOT NULL REFERENCES yonghu(id),
+    mingcheng TEXT NOT NULL,
+    peizhi TEXT NOT NULL,
+    chuangjian_shijian TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS gaojing_guize (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    mingcheng TEXT NOT NULL,
+    zhibiao TEXT NOT NULL,
+    bijiao TEXT NOT NULL CHECK (bijiao IN ('>', '>=', '<', '<=')),
+    yuzhi REAL NOT NULL,
+    jibie TEXT NOT NULL DEFAULT 'warn',
+    qiyong INTEGER NOT NULL DEFAULT 1,
+    chuangjian_shijian TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS gaojing_jilu (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    guize_id INTEGER NOT NULL REFERENCES gaojing_guize(id) ON DELETE CASCADE,
+    zhibiao_zhi REAL NOT NULL,
+    xiaoxi TEXT NOT NULL,
+    chuangjian_shijian TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_gaojing_jilu ON gaojing_jilu(guize_id, id);
+
+CREATE TABLE IF NOT EXISTS moxing_banben (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    renwu_id INTEGER NOT NULL REFERENCES xunlian_renwu(id) ON DELETE CASCADE,
+    lunci_hao INTEGER NOT NULL,
+    mingcheng TEXT NOT NULL,
+    canshu_wenjian TEXT NOT NULL,
+    zhunquelv REAL NOT NULL DEFAULT 0,
+    sunshi REAL NOT NULL DEFAULT 0,
+    biaoqian TEXT NOT NULL DEFAULT '',
+    chuangjian_shijian TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (renwu_id, lunci_hao, mingcheng)
+);
+
+CREATE TABLE IF NOT EXISTS gonggao (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    biaoti TEXT NOT NULL,
+    neirong TEXT NOT NULL DEFAULT '',
+    qiyong INTEGER NOT NULL DEFAULT 1,
+    chuangjian_shijian TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS yonghu_pianhao (
+    yonghu_id INTEGER NOT NULL REFERENCES yonghu(id),
+    jian TEXT NOT NULL,
+    zhi TEXT NOT NULL,
+    PRIMARY KEY (yonghu_id, jian)
+);
+
+CREATE TABLE IF NOT EXISTS tongzhi_moban (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    mingcheng TEXT NOT NULL,
+    biaoti TEXT NOT NULL,
+    neirong TEXT NOT NULL DEFAULT '',
+    leixing TEXT NOT NULL DEFAULT 'info',
+    chuangjian_shijian TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS shiyan (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    yonghu_id INTEGER NOT NULL REFERENCES yonghu(id),
+    mingcheng TEXT NOT NULL,
+    canshu TEXT NOT NULL DEFAULT '{}',
+    zhibiao TEXT NOT NULL DEFAULT '{}',
+    biaoqian TEXT NOT NULL DEFAULT '',
+    chuangjian_shijian TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 """
 
 
