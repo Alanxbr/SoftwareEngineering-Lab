@@ -142,6 +142,33 @@ CREATE TABLE IF NOT EXISTS xitong_peizhi (
     shuoming TEXT NOT NULL DEFAULT '',
     gengxin_shijian TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS diaodu_duilie (
+    renwu_id INTEGER PRIMARY KEY REFERENCES xunlian_renwu(id) ON DELETE CASCADE,
+    youxian INTEGER NOT NULL DEFAULT 5,
+    zhuangtai TEXT NOT NULL DEFAULT 'dengdai'
+        CHECK (zhuangtai IN ('dengdai', 'yunxing', 'wancheng', 'shibai', 'quxiao')),
+    changshi INTEGER NOT NULL DEFAULT 0,
+    zuida_changshi INTEGER NOT NULL DEFAULT 2,
+    qishi_lunci INTEGER NOT NULL DEFAULT 1,
+    chaoshi_miao INTEGER NOT NULL DEFAULT 1800,
+    cuowu_xiaoxi TEXT NOT NULL DEFAULT '',
+    chuangjian_shijian TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    qidong_shijian TEXT,
+    jieshu_shijian TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_duilie_zhuangtai ON diaodu_duilie(zhuangtai, youxian);
+
+CREATE TABLE IF NOT EXISTS tongzhi (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    yonghu_id INTEGER NOT NULL REFERENCES yonghu(id),
+    biaoti TEXT NOT NULL,
+    neirong TEXT NOT NULL DEFAULT '',
+    leixing TEXT NOT NULL DEFAULT 'info',
+    yidu INTEGER NOT NULL DEFAULT 0,
+    chuangjian_shijian TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_tongzhi_yonghu ON tongzhi(yonghu_id, yidu);
 """
 
 

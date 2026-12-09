@@ -16,6 +16,9 @@ TOKEN_XIAOSHI = 12
 FEDENG_CHAOSHI = int(os.environ.get('PINGTAI_FEDENG_CHAOSHI', '180'))
 BEIFEN_BAOLIU = 7
 
+# 后台调度线程：测试环境通过环境变量关闭，避免自动消费测试队列
+ZIDONG_DIAODU = os.environ.get('PINGTAI_ZIDONG_DIAODU', '1') != '0'
+
 
 def chushihua_mulu() -> None:
     """确保运行目录存在。"""

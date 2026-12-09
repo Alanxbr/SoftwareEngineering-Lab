@@ -495,6 +495,133 @@ def qingli_guoqi_shua_xin() -> int:
         "WHERE guoqi_shijian <= datetime('now', 'localtime')")
 
 
+def tongzhi_charu(yonghu_id: int, biaoti: str, neirong: str = '',
+                  leixing: str = 'info') -> int:
+    return zhixing(
+        'INSERT INTO tongzhi (yonghu_id, biaoti, neirong, leixing) '
+        'VALUES (?, ?, ?, ?)', (yonghu_id, biaoti, neirong, leixing))
+
+
+def tongzhi_liechu(yonghu_id: int, ye: int = 1, meiye: int = 20,
+                   zhi_weidu: bool = False) -> dict:
+    tiaojian = 'yonghu_id = ?'
+    canshu = [yonghu_id]
+    if zhi_weidu:
+        tiaojian += ' AND yidu = 0'
+    zong = chaxun_yi(f'SELECT COUNT(*) AS n FROM tongzhi WHERE {tiaojian}',
+                     tuple(canshu))
+    jilu = chaxun_duo(
+        f'SELECT * FROM tongzhi WHERE {tiaojian} '
+        'ORDER BY id DESC LIMIT ? OFFSET ?',
+        tuple(canshu) + (meiye, (max(1, ye) - 1) * meiye))
+    return {'items': jilu, 'total': int(zong['n']) if zong else 0,
+            'page': ye, 'size': meiye}
+
+
+def tongzhi_weidu_shu(yonghu_id: int) -> int:
+    hang = chaxun_yi(
+        'SELECT COUNT(*) AS n FROM tongzhi WHERE yonghu_id = ? AND yidu = 0',
+        (yonghu_id,))
+    return int(hang['n']) if hang else 0
+
+
+def tongzhi_biaoji_yidu(yonghu_id: int, tongzhi_id: int | None = None) -> int:
+    if tongzhi_id is None:
+        return zhixing_hang(
+            'UPDATE tongzhi SET yidu = 1 WHERE yonghu_id = ? AND yidu = 0',
+            (yonghu_id,))
+    return zhixing_hang(
+        'UPDATE tongzhi SET yidu = 1 WHERE id = ? AND yonghu_id = ?',
+        (tongzhi_id, yonghu_id))
+
+
+def tongzhi_qingli(yonghu_id: int) -> int:
+    return zhixing_hang('DELETE FROM tongzhi WHERE yonghu_id = ?',
+                        (yonghu_id,))
+
+
+def duilie_ru(renwu_id: int, youxian: int, qishi_lunci: int,
+              zuida_changshi: int = 2, chaoshi_miao: int = 1800) -> None:
+    zhixing(
+        'INSERT INTO diaodu_duilie (renwu_id, youxian, qishi_lunci, '
+        'zuida_changshi, chaoshi_miao, zhuangtai, changshi, cuowu_xiaoxi) '
+        "VALUES (?, ?, ?, ?, ?, 'dengdai', 0, '') "
+        'ON CONFLICT(renwu_id) DO UPDATE SET youxian = excluded.youxian, '
+        'qishi_lunci = excluded.qishi_lunci, '
+        'zuida_changshi = excluded.zuida_changshi, '
+        'chaoshi_miao = excluded.chaoshi_miao, '
+        "zhuangtai = 'dengdai', changshi = 0, cuowu_xiaoxi = '', "
+        'qidong_shijian = NULL, jieshu_shijian = NULL',
+        (renwu_id, youxian, qishi_lunci, zuida_changshi, chaoshi_miao))
+
+
+def duilie_qu_dai(shuliang: int = 20) -> list[dict]:
+    return chaxun_duo(
+        "SELECT * FROM diaodu_duilie WHERE zhuangtai = 'dengdai' "
+        'ORDER BY youxian DESC, renwu_id ASC LIMIT ?', (shuliang,))
+
+
+def duilie_biaoji(renwu_id: int, zhuangtai: str, cuowu: str = '',
+                  qishi_lunci: int | None = None) -> None:
+    if zhuangtai == 'yunxing':
+        if qishi_lunci is None:
+            zhixing("UPDATE diaodu_duilie SET zhuangtai = 'yunxing', "
+                    f"qidong_shijian = {XIANZAI} WHERE renwu_id = ?",
+                    (renwu_id,))
+        else:
+            zhixing("UPDATE diaodu_duilie SET zhuangtai = 'yunxing', "
+                    f"qidong_shijian = {XIANZAI}, qishi_lunci = ? "
+                    'WHERE renwu_id = ?', (qishi_lunci, renwu_id))
+        return
+    if zhuangtai in ('wancheng', 'shibai', 'quxiao'):
+        zhixing(
+            'UPDATE diaodu_duilie SET zhuangtai = ?, cuowu_xiaoxi = ?, '
+            f'jieshu_shijian = {XIANZAI} WHERE renwu_id = ?',
+            (zhuangtai, cuowu, renwu_id))
+        return
+    zhixing('UPDATE diaodu_duilie SET zhuangtai = ? WHERE renwu_id = ?',
+            (zhuangtai, renwu_id))
+
+
+def duilie_chongshi(renwu_id: int, qishi_lunci: int, cuowu: str) -> None:
+    zhixing(
+        "UPDATE diaodu_duilie SET zhuangtai = 'dengdai', "
+        'changshi = changshi + 1, qishi_lunci = ?, cuowu_xiaoxi = ? '
+        'WHERE renwu_id = ?', (qishi_lunci, cuowu, renwu_id))
+
+
+def duilie_liechu(zhuangtai: str = '') -> list[dict]:
+    if zhuangtai:
+        return chaxun_duo(
+            'SELECT d.*, r.mingcheng, r.zhuangtai AS renwu_zhuangtai '
+            'FROM diaodu_duilie d JOIN xunlian_renwu r ON r.id = d.renwu_id '
+            'WHERE d.zhuangtai = ? ORDER BY d.youxian DESC, d.renwu_id',
+            (zhuangtai,))
+    return chaxun_duo(
+        'SELECT d.*, r.mingcheng, r.zhuangtai AS renwu_zhuangtai '
+        'FROM diaodu_duilie d JOIN xunlian_renwu r ON r.id = d.renwu_id '
+        'ORDER BY d.youxian DESC, d.renwu_id')
+
+
+def duilie_an_renwu(renwu_id: int) -> dict | None:
+    return chaxun_yi('SELECT * FROM diaodu_duilie WHERE renwu_id = ?',
+                     (renwu_id,))
+
+
+def duilie_shanchu(renwu_id: int) -> None:
+    zhixing('DELETE FROM diaodu_duilie WHERE renwu_id = ?', (renwu_id,))
+
+
+def duilie_tongji() -> dict:
+    return chaxun_yi(
+        'SELECT COUNT(*) AS zongshu, '
+        "SUM(CASE WHEN zhuangtai = 'dengdai' THEN 1 ELSE 0 END) AS dengdai, "
+        "SUM(CASE WHEN zhuangtai = 'yunxing' THEN 1 ELSE 0 END) AS yunxing, "
+        "SUM(CASE WHEN zhuangtai = 'wancheng' THEN 1 ELSE 0 END) AS wancheng, "
+        "SUM(CASE WHEN zhuangtai = 'shibai' THEN 1 ELSE 0 END) AS shibai "
+        'FROM diaodu_duilie') or {}
+
+
 def peizhi_liechu() -> list[dict]:
     return chaxun_duo('SELECT * FROM xitong_peizhi ORDER BY jian')
 

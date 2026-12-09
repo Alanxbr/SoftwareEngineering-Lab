@@ -5,8 +5,8 @@ from fastapi import APIRouter, Depends, Query, Request
 from backend import xiangying
 from backend.deps import dangqian_yonghu, kehu_ip
 from backend.ml import leixing_liebiao
-from backend.schemas import (ShujuGuandaoRuku, ShujuJiaoyanRuku,
-                             ShujuZhuangtaiRuku, ShujujiRuku)
+from backend.schemas import (QiyueRuku, ShujuGuandaoRuku, ShujuJiaoyanRuku,
+                             ShujuZhuangtaiRuku, ShujujiRuku, TezhengRuku)
 from backend.services import shuju_fuwu
 
 router = APIRouter(prefix='/shuju', tags=['数据集'])
@@ -46,6 +46,24 @@ def guandao(shuru: ShujuGuandaoRuku, request: Request,
     return xiangying.chenggong(
         shuju_fuwu.yunxing_guandao(yonghu, shuru, kehu_ip(request)),
         '数据管道执行完成')
+
+
+@router.post('/features')
+def tezheng(shuru: TezhengRuku, request: Request,
+            yonghu: dict = Depends(dangqian_yonghu)):
+    """对提供方本地文件做特征工程。"""
+    return xiangying.chenggong(
+        shuju_fuwu.yunxing_tezheng(yonghu, shuru, kehu_ip(request)),
+        '特征工程完成')
+
+
+@router.post('/qiyue')
+def qiyue(shuru: QiyueRuku, request: Request,
+          yonghu: dict = Depends(dangqian_yonghu)):
+    """用数据契约校验本地文件。"""
+    return xiangying.chenggong(
+        shuju_fuwu.jiancha_qiyue(yonghu, shuru, kehu_ip(request)),
+        '契约校验完成')
 
 
 @router.get('/{shujuji_id}')

@@ -129,6 +129,55 @@ def gengxin_zhuangtai(yonghu: dict, shujuji_id: int, zhuangtai: str,
     return dao.shujuji_an_id(shujuji_id)
 
 
+def yunxing_tezheng(yonghu: dict, shuru, ip: str = '') -> dict:
+    """在本地文件上做特征工程，返回血缘与样例，不保存原始数据。"""
+    from backend.features import chuli_tezheng
+
+    if yonghu['jiaose'] not in (JIAOSE_TIGONGFANG, JIAOSE_GUANLIYUAN):
+        raise YewuCuowu(CUOWU_QUANXIAN, '仅数据提供方可执行特征工程', 403)
+    try:
+        jieguo = chuli_tezheng(shuru.lujing, shuru.geshi,
+                               shuru.biaoqian_lie, shuru.peizhi)
+    except FileNotFoundError:
+        raise YewuCuowu(CUOWU_BU_CUNZAI, '数据文件不存在', 404)
+    except ValueError as e:
+        raise YewuCuowu(CUOWU_CANSHU, f'特征工程失败：{e}')
+    jieguo.pop('X', None)
+    jieguo.pop('y', None)
+    dao.xie_rizhi(yonghu['id'], '特征工程', 'shujuji', None, 'chenggong',
+                  f'{shuru.lujing}，字段 {jieguo["ziduan_shu"]} 个', ip)
+    return jieguo
+
+
+def jiancha_qiyue(yonghu: dict, shuru, ip: str = '') -> dict:
+    """用数据契约校验本地文件，返回违规明细与通过率。"""
+    from backend.features import jiancha_qiyue as _jiancha
+    from backend.pipeline import du_wenjian
+
+    if yonghu['jiaose'] not in (JIAOSE_TIGONGFANG, JIAOSE_GUANLIYUAN):
+        raise YewuCuowu(CUOWU_QUANXIAN, '仅数据提供方可校验数据契约', 403)
+    if not shuru.qiyue:
+        raise YewuCuowu(CUOWU_CANSHU, '契约不能为空')
+    try:
+        X, y, ziduan, _ = du_wenjian(shuru.lujing, shuru.geshi,
+                                     shuru.biaoqian_lie)
+    except FileNotFoundError:
+        raise YewuCuowu(CUOWU_BU_CUNZAI, '数据文件不存在', 404)
+    except ValueError as e:
+        raise YewuCuowu(CUOWU_CANSHU, f'读取失败：{e}')
+    hang = []
+    for r in range(len(X)):
+        xiang = {z: float(X[r, i]) for i, z in enumerate(ziduan)}
+        xiang['label'] = int(y[r])
+        hang.append(xiang)
+    jieguo = _jiancha(hang, shuru.qiyue)
+    dao.xie_rizhi(yonghu['id'], '契约校验', 'shujuji', None,
+                  'chenggong' if jieguo['weigui_shu'] == 0 else 'shibai',
+                  f'违规 {jieguo["weigui_shu"]} 项，通过率 '
+                  f'{jieguo["tongguo_lv"]:.2%}', ip)
+    return jieguo
+
+
 def yunxing_guandao(yonghu: dict, shuru, ip: str = '') -> dict:
     """对提供方本地文件执行数据管道；服务端只返回报告，不保存原始数据。"""
     from backend.pipeline import ShujuGeshiCuowu, chuli_wenjian

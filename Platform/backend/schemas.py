@@ -113,8 +113,29 @@ class PeizhiRuku(BaseModel):
     zhi: str = Field(min_length=1, max_length=200)
 
 
+class PaiduiRuku(BaseModel):
+    youxian: int = Field(ge=1, le=10, default=5)
+    qishi_lunci: int = Field(ge=0, le=1000, default=0)
+    zuida_changshi: int = Field(ge=0, le=10, default=2)
+    chaoshi_miao: int = Field(ge=60, le=86400, default=1800)
+
+
 class DaoruRuku(BaseModel):
     neirong: str = Field(min_length=1, max_length=200_000)
+
+
+class TezhengRuku(BaseModel):
+    lujing: str = Field(min_length=1, max_length=500)
+    geshi: Literal['csv', 'json'] = 'csv'
+    biaoqian_lie: str = Field(default='', max_length=64)
+    peizhi: dict = Field(default_factory=dict)
+
+
+class QiyueRuku(BaseModel):
+    lujing: str = Field(min_length=1, max_length=500)
+    geshi: Literal['csv', 'json'] = 'csv'
+    biaoqian_lie: str = Field(default='', max_length=64)
+    qiyue: dict = Field(default_factory=dict)
 
 
 class ShujuGuandaoRuku(BaseModel):

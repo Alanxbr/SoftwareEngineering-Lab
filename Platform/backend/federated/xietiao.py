@@ -34,23 +34,26 @@ def chushi_canshu(renwu_id: int) -> list[float]:
     return moxing.qu_canshu().tolist()
 
 
-def qidong(renwu_id: int) -> bool:
-    """启动后台训练线程；已在运行或达到并发上限时返回 False。"""
+def qidong(renwu_id: int, qishi_lunci: int = 1) -> bool:
+    """启动后台训练线程；已在运行或达到并发上限时返回 False。
+
+    qishi_lunci 大于 1 时表示断点续训，从指定轮次继续。
+    """
     with _ZIDONG:
         if renwu_id in _YUNXING or len(_YUNXING) >= ZUIDA_BINGFA:
             return False
         _YUNXING.add(renwu_id)
     xiancheng = threading.Thread(
-        target=_yunxing_baohu, args=(renwu_id,),
+        target=_yunxing_baohu, args=(renwu_id, qishi_lunci),
         name=f'xunlian-{renwu_id}', daemon=True,
     )
     xiancheng.start()
     return True
 
 
-def _yunxing_baohu(renwu_id: int) -> None:
+def _yunxing_baohu(renwu_id: int, qishi_lunci: int = 1) -> None:
     try:
-        _yunxing(renwu_id)
+        _yunxing(renwu_id, qishi_lunci)
     except Exception as cuowu:  # 后台线程必须兜底，避免任务永久卡住
         _shibai(renwu_id, f'训练线程异常：{str(cuowu)[:180]}')
     finally:
@@ -58,7 +61,7 @@ def _yunxing_baohu(renwu_id: int) -> None:
             _YUNXING.discard(renwu_id)
 
 
-def _yunxing(renwu_id: int) -> None:
+def _yunxing(renwu_id: int, qishi_lunci: int = 1) -> None:
     renwu = dao.renwu_an_id(renwu_id)
     if not renwu:
         return
@@ -66,9 +69,10 @@ def _yunxing(renwu_id: int) -> None:
     if not canjia:
         _shibai(renwu_id, '没有可用的参与方')
         return
-    cans = chushi_canshu(renwu_id)
+    # 断点续训：从已完成轮次保存的参数继续，而不是回到初始值
+    cans = dangqian_canshu(renwu_id, qishi_lunci)
     try:
-        for lunci in range(1, int(renwu['lunshu']) + 1):
+        for lunci in range(max(1, qishi_lunci), int(renwu['lunshu']) + 1):
             dangqian = dao.renwu_an_id(renwu_id)
             if not dangqian or dangqian['zhuangtai'] != 'xunlianzhong':
                 _rizhi(renwu_id, '训练终止', '任务状态已变化，协调器退出', 'shibai')
@@ -254,5 +258,22 @@ def _fabu(renwu_id: int, leixing: str, shuju=None) -> None:
     try:
         from backend.realtime.shijian import zongxian
         zongxian.fabu(renwu_id, leixing, shuju)
+    except Exception:
+        pass
+    if leixing not in ('wancheng', 'shibai'):
+        return
+    try:
+        from backend.notice import fabu
+        renwu = dao.renwu_an_id(renwu_id)
+        if not renwu:
+            return
+        if leixing == 'wancheng':
+            fabu(int(renwu['chuangjianzhe_id']),
+                 f'训练完成：{renwu["mingcheng"]}',
+                 f'共 {renwu["lunshu"]} 轮，结果与隐私报告已可查看', 'good')
+        else:
+            fabu(int(renwu['chuangjianzhe_id']),
+                 f'训练异常：{renwu["mingcheng"]}',
+                 str((shuju or {}).get('yuanyin', '任务异常终止'))[:200], 'bad')
     except Exception:
         pass

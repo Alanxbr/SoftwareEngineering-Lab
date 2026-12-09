@@ -16,14 +16,16 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend import dao, db, jiankong, seed, xiangying
-from backend.config import QIANDUAN_MULU, chushihua_mulu
+from backend.config import QIANDUAN_MULU, ZIDONG_DIAODU, chushihua_mulu
 from backend.db import YewuCuowu
+from backend.scheduler import diaoduqi
 from backend.routers import (
     gongzuotai,
     guanli,
     kehuduan,
     liushi,
     shuju,
+    tongzhi,
     xitong,
     xunlian,
     yonghu,
@@ -44,8 +46,12 @@ async def shengming_zhouqi(app: FastAPI):
     zhongduan = dao.qingli_shibai_renwu()
     if zhongduan:
         rizhi.warning('已把 %s 个中断的训练任务标记为异常', zhongduan)
+    if ZIDONG_DIAODU:
+        diaoduqi.qidong()
+        rizhi.info('后台调度线程已启动')
     rizhi.info('隐私计算数据共享平台启动完成')
     yield
+    diaoduqi.tingzhi()
     rizhi.info('平台已停止')
 
 
@@ -108,7 +114,8 @@ async def weizhi_yichang(request: Request, cuowu: Exception) -> JSONResponse:
 
 
 for lu in (yonghu.router, shuju.router, xunlian.router, kehuduan.router,
-           gongzuotai.router, xitong.router, guanli.router, liushi.router):
+           gongzuotai.router, xitong.router, guanli.router, liushi.router,
+           tongzhi.router):
     app.include_router(lu)
 
 
