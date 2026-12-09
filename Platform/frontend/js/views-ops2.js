@@ -8,8 +8,10 @@ const TuiliShiTu = {
     };
   },
   async mounted() {
-    try { this.banben = await Pingtai.qingqiu('GET', '/moxing/banben'); }
-    catch (e) { Pingtai.tishi(e.message, 'bad'); }
+    try {
+      this.banben = await Pingtai.qingqiu('GET', '/moxing/banben');
+      if (this.banben.length) this.xuan = String(this.banben[0].id);
+    } catch (e) { Pingtai.tishi(e.message, 'bad'); }
   },
   methods: {
     async yuce() {
