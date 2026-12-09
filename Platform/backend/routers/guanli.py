@@ -5,7 +5,7 @@ from fastapi.responses import FileResponse
 
 from backend import xiangying
 from backend.deps import dangqian_yonghu, kehu_ip
-from backend.schemas import GuanliRenwuRuku, GuanliYonghuRuku
+from backend.schemas import DaoruRuku, GuanliRenwuRuku, GuanliYonghuRuku
 from backend.services import guanli_fuwu
 
 router = APIRouter(prefix='/guanli', tags=['系统管理'])
@@ -23,6 +23,19 @@ def yonghu_gengxin(yonghu_id: int, shuru: GuanliYonghuRuku, request: Request,
     jieguo = guanli_fuwu.yonghu_gengxin(
         yonghu, yonghu_id, shuru.zhuangtai, kehu_ip(request))
     return xiangying.chenggong(jieguo, '账号状态已更新')
+
+
+@router.get('/yonghu/daochu')
+def yonghu_daochu(yonghu: dict = Depends(dangqian_yonghu)):
+    """导出用户列表 CSV（不含密码哈希）。"""
+    return xiangying.chenggong(guanli_fuwu.yonghu_daochu(yonghu), '导出完成')
+
+
+@router.post('/yonghu/daoru')
+def yonghu_daoru(shuru: DaoruRuku, yonghu: dict = Depends(dangqian_yonghu)):
+    """批量导入用户；单行失败不影响其他行。"""
+    return xiangying.chenggong(
+        guanli_fuwu.yonghu_daoru(yonghu, shuru.neirong), '导入完成')
 
 
 @router.get('/renwu')

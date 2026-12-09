@@ -127,3 +127,33 @@ def gengxin_zhuangtai(yonghu: dict, shujuji_id: int, zhuangtai: str,
     dao.xie_rizhi(yonghu['id'], '数据集状态变更', 'shujuji', shujuji_id,
                   'chenggong', f'{shuju["mingcheng"]} -> {zhuangtai}', ip)
     return dao.shujuji_an_id(shujuji_id)
+
+
+def yunxing_guandao(yonghu: dict, shuru, ip: str = '') -> dict:
+    """对提供方本地文件执行数据管道；服务端只返回报告，不保存原始数据。"""
+    from backend.pipeline import ShujuGeshiCuowu, chuli_wenjian
+
+    if yonghu['jiaose'] not in (JIAOSE_TIGONGFANG, JIAOSE_GUANLIYUAN):
+        raise YewuCuowu(CUOWU_QUANXIAN, '仅数据提供方可执行数据管道', 403)
+    peizhi = {
+        'tianchong': shuru.tianchong,
+        'changliang': shuru.changliang,
+        'yichang': shuru.yichang,
+        'yichang_celve': shuru.yichang_celve,
+        'quchong': shuru.quchong,
+        'biaozhunhua': shuru.biaozhunhua,
+    }
+    try:
+        jieguo = chuli_wenjian(shuru.lujing, shuru.geshi,
+                               shuru.biaoqian_lie, peizhi)
+    except FileNotFoundError:
+        raise YewuCuowu(CUOWU_BU_CUNZAI, '数据文件不存在', 404)
+    except (ShujuGeshiCuowu, ValueError) as e:
+        raise YewuCuowu(CUOWU_CANSHU, f'数据处理失败：{e}')
+    # 原始矩阵体积大且属于提供方本地数据，不通过网络返回
+    jieguo.pop('X', None)
+    jieguo.pop('y', None)
+    dao.xie_rizhi(yonghu['id'], '数据管道', 'shujuji', None, 'chenggong',
+                  f'{shuru.lujing}（{shuru.geshi}），质量分 '
+                  f'{jieguo["pingfen"]["fenshu"]}', ip)
+    return jieguo

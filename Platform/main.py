@@ -15,13 +15,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from backend import dao, db, seed, xiangying
+from backend import dao, db, jiankong, seed, xiangying
 from backend.config import QIANDUAN_MULU, chushihua_mulu
 from backend.db import YewuCuowu
 from backend.routers import (
     gongzuotai,
     guanli,
     kehuduan,
+    liushi,
     shuju,
     xitong,
     xunlian,
@@ -63,6 +64,15 @@ app.add_middleware(
 )
 
 
+@app.middleware('http')
+async def jishu_qingqiu(request: Request, call_next):
+    """统计请求数与状态码，供 /metrics 抓取。"""
+    xiangying = await call_next(request)
+    jiankong.jiankong.jilu(request.method, request.url.path,
+                           xiangying.status_code)
+    return xiangying
+
+
 @app.exception_handler(YewuCuowu)
 async def yewu_yichang(request: Request, cuowu: YewuCuowu) -> JSONResponse:
     """业务异常统一转换成 {code, message, data}。"""
@@ -98,7 +108,7 @@ async def weizhi_yichang(request: Request, cuowu: Exception) -> JSONResponse:
 
 
 for lu in (yonghu.router, shuju.router, xunlian.router, kehuduan.router,
-           gongzuotai.router, xitong.router, guanli.router):
+           gongzuotai.router, xitong.router, guanli.router, liushi.router):
     app.include_router(lu)
 
 

@@ -125,6 +125,23 @@ CREATE INDEX IF NOT EXISTS idx_lunci_renwu ON lunci_jilu(renwu_id, lunci_hao);
 CREATE INDEX IF NOT EXISTS idx_yusuan_renwu ON yinsi_yusuan(renwu_id);
 CREATE INDEX IF NOT EXISTS idx_gengxin_renwu ON renwu_gengxin(renwu_id, lunci_hao);
 CREATE INDEX IF NOT EXISTS idx_rizhi_shijian ON xitong_rizhi(rizhi_shijian);
+
+CREATE TABLE IF NOT EXISTS shua_xin_lingpai (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    yonghu_id INTEGER NOT NULL REFERENCES yonghu(id),
+    token_hash TEXT NOT NULL UNIQUE,
+    chuangjian_shijian TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    guoqi_shijian TEXT NOT NULL,
+    chexiao INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_shuaxin_yonghu ON shua_xin_lingpai(yonghu_id);
+
+CREATE TABLE IF NOT EXISTS xitong_peizhi (
+    jian TEXT PRIMARY KEY,
+    zhi TEXT NOT NULL,
+    shuoming TEXT NOT NULL DEFAULT '',
+    gengxin_shijian TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 """
 
 

@@ -48,3 +48,10 @@ def quxian(renwu_id: int, yonghu: dict = Depends(dangqian_yonghu)):
 def yinsi(renwu_id: int, yonghu: dict = Depends(dangqian_yonghu)):
     """隐私预算使用情况。"""
     return xiangying.chenggong(xunlian_fuwu.yinsi(yonghu, renwu_id))
+
+
+@router.get('/{renwu_id}/yinsi/kuaiji')
+def yinsi_kuaiji(renwu_id: int, yonghu: dict = Depends(dangqian_yonghu)):
+    """RDP 隐私会计报告。"""
+    return xiangying.chenggong(
+        xunlian_fuwu.yinsi_kuaiji(yonghu, renwu_id))

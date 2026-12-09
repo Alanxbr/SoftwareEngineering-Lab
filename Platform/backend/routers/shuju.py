@@ -4,7 +4,9 @@ from fastapi import APIRouter, Depends, Query, Request
 
 from backend import xiangying
 from backend.deps import dangqian_yonghu, kehu_ip
-from backend.schemas import ShujuJiaoyanRuku, ShujuZhuangtaiRuku, ShujujiRuku
+from backend.ml import leixing_liebiao
+from backend.schemas import (ShujuGuandaoRuku, ShujuJiaoyanRuku,
+                             ShujuZhuangtaiRuku, ShujujiRuku)
 from backend.services import shuju_fuwu
 
 router = APIRouter(prefix='/shuju', tags=['数据集'])
@@ -29,6 +31,21 @@ def liechu(ye: int = Query(1, ge=1), meiye: int = Query(50, ge=1, le=100),
            yonghu: dict = Depends(dangqian_yonghu)):
     """按当前角色返回可见数据集。"""
     return xiangying.chenggong(shuju_fuwu.liechu(yonghu, ye, meiye))
+
+
+@router.get('/moxing')
+def moxing_liebiao():
+    """可选模型清单，供任务创建页使用。"""
+    return xiangying.chenggong(leixing_liebiao())
+
+
+@router.post('/pipeline')
+def guandao(shuru: ShujuGuandaoRuku, request: Request,
+            yonghu: dict = Depends(dangqian_yonghu)):
+    """对提供方本地文件执行清洗与质量检查。"""
+    return xiangying.chenggong(
+        shuju_fuwu.yunxing_guandao(yonghu, shuru, kehu_ip(request)),
+        '数据管道执行完成')
 
 
 @router.get('/{shujuji_id}')

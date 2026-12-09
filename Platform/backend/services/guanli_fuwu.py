@@ -152,6 +152,70 @@ def beifen_liechu(caozuozhe: dict) -> list[dict]:
     return jieguo
 
 
+def yonghu_daochu(caozuozhe: dict) -> dict:
+    """导出用户列表为 CSV；不导出密码哈希。"""
+    import csv
+    import io
+
+    _yaoqiu_guanli(caozuozhe)
+    liebiao = dao.chaxun_duo(
+        'SELECT id, yonghuming, youxiang, jiaose, zhuangtai, chuangjian_shijian '
+        'FROM yonghu ORDER BY id')
+    huancun = io.StringIO()
+    xie = csv.writer(huancun)
+    xie.writerow(['yonghuming', 'mima', 'youxiang', 'jiaose',
+                  'zhuangtai', 'chuangjian_shijian'])
+    for x in liebiao:
+        xie.writerow([x['yonghuming'], '', x['youxiang'], x['jiaose'],
+                      x['zhuangtai'], x['chuangjian_shijian']])
+    return {
+        'wenjian': f'yonghu_{datetime.now():%Y%m%d_%H%M%S}.csv',
+        'neirong': huancun.getvalue(),
+        'shu': len(liebiao),
+        'shuoming': '密码列留空，导入时需要提供明文密码',
+    }
+
+
+def yonghu_daoru(caozuozhe: dict, neirong: str) -> dict:
+    """批量导入用户：每行 用户名,密码,邮箱,角色。"""
+    import csv
+    import io
+
+    from pydantic import ValidationError
+
+    from backend.schemas import ZhuceRuku
+    from backend.services import yonghu_fuwu
+
+    _yaoqiu_guanli(caozuozhe)
+    hang = [h for h in csv.reader(io.StringIO(neirong))
+            if h and any(x.strip() for x in h)]
+    if not hang:
+        raise YewuCuowu(4005, 'CSV 为空')
+    if hang[0][0].strip().lower() in ('yonghuming', '用户名'):
+        hang = hang[1:]
+    if len(hang) > 200:
+        raise YewuCuowu(4005, '单次最多导入 200 行')
+    chenggong, shibai = 0, []
+    for i, h in enumerate(hang, 1):
+        if len(h) < 4:
+            shibai.append({'hang': i, 'yuanyin': '列数不足'})
+            continue
+        try:
+            shuru = ZhuceRuku(yonghuming=h[0].strip(), mima=h[1].strip(),
+                              youxiang=h[2].strip(), jiaose=h[3].strip())
+            yonghu_fuwu.zhuce(shuru, '')
+            chenggong += 1
+        except YewuCuowu as e:
+            shibai.append({'hang': i, 'yuanyin': e.xiaoxi})
+        except ValidationError:
+            shibai.append({'hang': i, 'yuanyin': '字段校验失败'})
+        except Exception as e:  # 单行失败不影响其他行
+            shibai.append({'hang': i, 'yuanyin': str(e)[:80]})
+    dao.xie_rizhi(caozuozhe['id'], '批量导入用户', 'yonghu', None, 'chenggong',
+                  f'成功 {chenggong} 行，失败 {len(shibai)} 行')
+    return {'zongshu': len(hang), 'chenggong': chenggong, 'shibai': shibai}
+
+
 def beifen_lujing(caozuozhe: dict, wenjian: str) -> Path:
     _yaoqiu_guanli(caozuozhe)
     lujing = (BEIFEN_MULU / wenjian).resolve()

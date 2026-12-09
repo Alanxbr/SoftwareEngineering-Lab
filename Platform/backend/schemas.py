@@ -103,3 +103,30 @@ class KehuduanGengxinRuku(BaseModel):
     sunshi: float = Field(ge=0, le=1e12, default=0)
     zhunquelv: float = Field(ge=0, le=1, default=0)
     haoshi: float = Field(ge=0, le=1e9, default=0)
+
+
+class ShuaxinRuku(BaseModel):
+    shua_xin: str = Field(min_length=8, max_length=200)
+
+
+class PeizhiRuku(BaseModel):
+    zhi: str = Field(min_length=1, max_length=200)
+
+
+class DaoruRuku(BaseModel):
+    neirong: str = Field(min_length=1, max_length=200_000)
+
+
+class ShujuGuandaoRuku(BaseModel):
+    """数据管道请求：对提供方本地文件做清洗与质量检查，不上传原始数据。"""
+
+    lujing: str = Field(min_length=1, max_length=500)
+    geshi: Literal['csv', 'json'] = 'csv'
+    biaoqian_lie: str = Field(default='', max_length=64)
+    tianchong: Literal['junzhi', 'zhongweishu', 'zhongshu',
+                       'changliang', 'none'] = 'junzhi'
+    changliang: float = 0.0
+    yichang: Literal['iqr', '3sigma', 'none'] = 'iqr'
+    yichang_celve: Literal['jieduan', 'shanchu'] = 'jieduan'
+    quchong: bool = False
+    biaozhunhua: Literal['zscore', 'minmax', 'none'] = 'none'

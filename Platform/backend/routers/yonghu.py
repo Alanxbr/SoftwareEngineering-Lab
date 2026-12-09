@@ -4,7 +4,8 @@ from fastapi import APIRouter, Depends, Query, Request
 
 from backend import xiangying
 from backend.deps import dangqian_yonghu, gongkai_yonghu, kehu_ip
-from backend.schemas import DengluRuku, GuanliYonghuRuku, ZhuceRuku
+from backend.schemas import (DengluRuku, GuanliYonghuRuku, ShuaxinRuku,
+                             ZhuceRuku)
 from backend.services import yonghu_fuwu
 from backend.services.guanli_fuwu import yonghu_gengxin, yonghu_liechu
 
@@ -22,6 +23,20 @@ def zhuce(shuru: ZhuceRuku, request: Request):
 def denglu(shuru: DengluRuku, request: Request):
     """登录并获取访问令牌。"""
     return xiangying.chenggong(yonghu_fuwu.denglu(shuru, kehu_ip(request)), '登录成功')
+
+
+@router.post('/shuaxin')
+def shuaxin(shuru: ShuaxinRuku, request: Request):
+    """用刷新令牌换新的访问令牌与刷新令牌。"""
+    return xiangying.chenggong(
+        yonghu_fuwu.shuaxin(shuru.shua_xin, kehu_ip(request)), '刷新成功')
+
+
+@router.post('/tuichu')
+def tuichu(shuru: ShuaxinRuku, request: Request):
+    """注销刷新令牌。"""
+    return xiangying.chenggong(
+        yonghu_fuwu.tuichu(shuru.shua_xin, kehu_ip(request)), '已退出登录')
 
 
 @router.get('/wo')

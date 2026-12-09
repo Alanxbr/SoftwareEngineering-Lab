@@ -170,6 +170,17 @@ def quxian(yonghu: dict, renwu_id: int) -> dict:
     }
 
 
+def yinsi_kuaiji(yonghu: dict, renwu_id: int) -> dict:
+    """RDP 隐私会计：按任务配置给出 (ε, δ)-DP 上界。"""
+    renwu = _qu_renwu(renwu_id)
+    _kejian(yonghu, renwu)
+    leiji = dao.yusuan_leiji(renwu_id)
+    jieguo = yinsi_fuwu.kuaiji_baogao(renwu, leiji)
+    jieguo['renwu_id'] = renwu_id
+    jieguo['mingcheng'] = renwu['mingcheng']
+    return jieguo
+
+
 def yinsi(yonghu: dict, renwu_id: int) -> dict:
     """隐私预算使用情况。"""
     renwu = _qu_renwu(renwu_id)

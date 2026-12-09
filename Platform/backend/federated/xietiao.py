@@ -111,6 +111,11 @@ def _yunxing(renwu_id: int) -> None:
             _rizhi(renwu_id, '轮次完成',
                    f'第 {lunci} 轮，损失 {sunshi:.4f}，准确率 {zhunquelv:.4f}，'
                    f'耗时 {haoshi:.2f}s')
+            _fabu(renwu_id, 'lunci', {
+                'lunci': lunci, 'sunshi': sunshi, 'zhunquelv': zhunquelv,
+                'haoshi': haoshi, 'leiji_eps': leiji_xin,
+                'zong_lunshu': int(renwu['lunshu']),
+            })
             time.sleep(0.2)
     except Exception as cuowu:
         from backend.db import YewuCuowu
@@ -120,8 +125,11 @@ def _yunxing(renwu_id: int) -> None:
             _shibai(renwu_id, f'训练失败：{str(cuowu)[:180]}')
         return
     if dao.renwu_tiaojian_zhuangtai(renwu_id, 'xunlianzhong', 'yiwancheng'):
+        leiji = dao.yusuan_leiji(renwu_id)
         _rizhi(renwu_id, '训练完成',
-               f'共 {renwu["lunshu"]} 轮，累计 ε {dao.yusuan_leiji(renwu_id):.2f}')
+               f'共 {renwu["lunshu"]} 轮，累计 ε {leiji:.2f}')
+        _fabu(renwu_id, 'wancheng', {
+            'lunshu': int(renwu['lunshu']), 'leiji_eps': leiji})
     else:
         _rizhi(renwu_id, '训练终止', '完成前任务状态已变化，未覆盖终态', 'shibai')
 
@@ -230,6 +238,7 @@ def _shibai(renwu_id: int, yuanyin: str) -> None:
         return
     dao.canjiafang_gengxin_zhuangtai(renwu_id, 'diaoxian')
     _rizhi(renwu_id, '训练异常', yuanyin, 'shibai')
+    _fabu(renwu_id, 'shibai', {'yuanyin': yuanyin})
 
 
 def _rizhi(renwu_id: int, dongzuo: str, xiangqing: str,
@@ -238,3 +247,12 @@ def _rizhi(renwu_id: int, dongzuo: str, xiangqing: str,
     mingcheng = renwu['mingcheng'] if renwu else str(renwu_id)
     dao.xie_rizhi(None, dongzuo, 'xunlian_renwu', renwu_id, jieguo,
                   f'{mingcheng}：{xiangqing}')
+
+
+def _fabu(renwu_id: int, leixing: str, shuju=None) -> None:
+    """向 SSE 订阅者推送进度；推送失败不影响训练。"""
+    try:
+        from backend.realtime.shijian import zongxian
+        zongxian.fabu(renwu_id, leixing, shuju)
+    except Exception:
+        pass

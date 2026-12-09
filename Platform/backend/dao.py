@@ -462,6 +462,56 @@ def rizhi_tongji() -> dict:
     ) or {}
 
 
+def charu_shua_xin(yonghu_id: int, token_hash: str, guoqi: str) -> int:
+    return zhixing(
+        'INSERT INTO shua_xin_lingpai (yonghu_id, token_hash, guoqi_shijian) '
+        'VALUES (?, ?, ?)', (yonghu_id, token_hash, guoqi))
+
+
+def shua_xin_youxiao(token_hash: str) -> dict | None:
+    return chaxun_yi(
+        'SELECT s.*, y.yonghuming, y.jiaose, y.zhuangtai '
+        'FROM shua_xin_lingpai s JOIN yonghu y ON y.id = s.yonghu_id '
+        "WHERE s.token_hash = ? AND s.chexiao = 0 "
+        "AND s.guoqi_shijian > datetime('now', 'localtime')",
+        (token_hash,))
+
+
+def chexiao_shua_xin(token_hash: str) -> int:
+    return zhixing_hang(
+        'UPDATE shua_xin_lingpai SET chexiao = 1 WHERE token_hash = ?',
+        (token_hash,))
+
+
+def chexiao_yonghu_shua_xin(yonghu_id: int) -> int:
+    return zhixing_hang(
+        'UPDATE shua_xin_lingpai SET chexiao = 1 '
+        'WHERE yonghu_id = ? AND chexiao = 0', (yonghu_id,))
+
+
+def qingli_guoqi_shua_xin() -> int:
+    return zhixing_hang(
+        "DELETE FROM shua_xin_lingpai "
+        "WHERE guoqi_shijian <= datetime('now', 'localtime')")
+
+
+def peizhi_liechu() -> list[dict]:
+    return chaxun_duo('SELECT * FROM xitong_peizhi ORDER BY jian')
+
+
+def peizhi_an_jian(jian: str) -> dict | None:
+    return chaxun_yi('SELECT * FROM xitong_peizhi WHERE jian = ?', (jian,))
+
+
+def peizhi_baocun(jian: str, zhi: str, shuoming: str = '') -> None:
+    zhixing(
+        f'INSERT INTO xitong_peizhi (jian, zhi, shuoming, gengxin_shijian) '
+        f'VALUES (?, ?, ?, {XIANZAI}) '
+        'ON CONFLICT(jian) DO UPDATE SET zhi = excluded.zhi, '
+        'shuoming = excluded.shuoming, gengxin_shijian = excluded.gengxin_shijian',
+        (jian, zhi, shuoming))
+
+
 def qingli_shibai_renwu() -> int:
     """服务重启时把卡在训练中的任务标记为异常。"""
     with lianjie() as lian:

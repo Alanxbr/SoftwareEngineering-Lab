@@ -78,6 +78,41 @@ def jiancha_yusuan(leiji_eps: float, benlun_eps: float, shangxian: float) -> flo
     return round(leiji_eps + benlun_eps, 10)
 
 
+def kuaiji_baogao(renwu: dict, leiji: float) -> dict:
+    """RDP 隐私会计：给出比“每轮 ε 相加”更紧的 (ε, δ)-DP 界。
+
+    平台实际用 jiagong_gaowei 把噪声按 √d 均摊，逐维尺度更小；
+    这里按每轮 ε 记账做会计，属于保守上界，报告里会注明。
+    """
+    from backend.privacy import jiancheng_eps, zuijia_alpha
+
+    eps = float(renwu['yinsipi'])
+    jiancai = float(renwu['jiancai_yuzhi'])
+    chidu = jiancai / eps if eps > 0 else 0.0
+    lun = int(renwu['lunshu'])
+    delta = 1e-5
+    jieguo = zuijia_alpha(lun, jiancai, chidu, delta)
+    zuiyou = jieguo['zuiyou']
+    return {
+        'jizhi': 'laplace',
+        'meilun_eps': eps,
+        'jiancai_yuzhi': jiancai,
+        'chidu': round(chidu, 6),
+        'delta': delta,
+        'lunshu': lun,
+        'yiyong_lunshu': lun,
+        'leiji_eps': round(leiji, 6),
+        'rdp_eps': round(zuiyou['dp_eps'], 6),
+        'zuiyou_alpha': zuiyou['alpha'],
+        'jiancheng_eps': round(jiancheng_eps(lun, eps), 6),
+        'quxian': [{'alpha': x['alpha'], 'rdp': round(x['rdp'], 6),
+                    'dp_eps': round(x['dp_eps'], 6)}
+                   for x in jieguo['quxian']],
+        'shuoming': 'RDP 会计按每轮 ε 记账，是保守上界；'
+                    '实际噪声按维度均摊，单维隐私更强。',
+    }
+
+
 def yusuan_zonglan(renwu: dict, leiji: float) -> dict:
     """生成任务隐私预算概览。"""
     shangxian = float(renwu['yusuan_shangxian'])

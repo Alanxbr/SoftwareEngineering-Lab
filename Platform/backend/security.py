@@ -2,6 +2,7 @@
 
 import base64
 import hashlib
+import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -54,6 +55,16 @@ def chuangjian_token(yonghu: dict) -> str:
 def jiexi_token(token: str) -> dict[str, Any]:
     """解析 JWT，失败时抛出 jwt 异常。"""
     return jwt.decode(token, qu_miyao(), algorithms=[SUANFA])
+
+
+def shengcheng_shua_xin() -> tuple[str, str]:
+    """生成刷新令牌明文与服务端存储用的哈希。"""
+    token = secrets.token_urlsafe(48)
+    return token, shua_xin_hash(token)
+
+
+def shua_xin_hash(token: str) -> str:
+    return hashlib.sha256(token.encode('utf-8')).hexdigest()
 
 
 def jiancha_mima_qiangdu(mima: str) -> str | None:

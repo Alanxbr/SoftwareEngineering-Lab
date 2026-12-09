@@ -1,18 +1,24 @@
 """用户注册、登录与账号管理。"""
 
 import sqlite3
+from datetime import datetime, timedelta
 
 from backend import dao
 from backend.db import YewuCuowu
 from backend.deps import CUOWU_QUANXIAN
+from backend.limiter import xianliu
 from backend.schemas import DengluRuku, ZhuceRuku
 from backend.security import (
     JIASHI_HASH,
     chuangjian_token,
     jiayi_mima,
     jiancha_mima_qiangdu,
+    shengcheng_shua_xin,
+    shua_xin_hash,
     yanzheng_mima,
 )
+
+SHUA_XIN_TIANSHU = 7
 
 CUOWU_CHONGMING = 4006
 CUOWU_CANSHU = 4005
@@ -42,16 +48,31 @@ def zhuce(shuru: ZhuceRuku, ip: str = '') -> dict:
             'zhuangtai': 'zhengchang'}
 
 
+def _fa_shua_xin(yonghu_id: int) -> tuple[str, str]:
+    mingwen, hashzhi = shengcheng_shua_xin()
+    guoqi = (datetime.now() + timedelta(days=SHUA_XIN_TIANSHU)).strftime(
+        '%Y-%m-%d %H:%M:%S')
+    dao.charu_shua_xin(yonghu_id, hashzhi, guoqi)
+    return mingwen, guoqi
+
+
 def denglu(shuru: DengluRuku, ip: str = '') -> dict:
-    """校验用户名密码并签发 JWT。"""
+    """校验用户名密码并签发访问令牌与刷新令牌。"""
+    jian = f'{ip}|{shuru.yonghuming}'
+    try:
+        xianliu.jiancha(jian)
+    except ValueError as e:
+        raise YewuCuowu(4031, str(e), 429)
     yonghu = dao.yonghu_an_ming(shuru.yonghuming)
     if not yonghu:
         # 未知用户也执行一次 bcrypt，避免响应时间暴露用户名是否存在
         yanzheng_mima(shuru.mima, JIASHI_HASH)
+        xianliu.shibai(jian)
         dao.xie_rizhi(None, '用户登录', 'yonghu', None, 'shibai',
                       f'登录失败：{shuru.yonghuming}', ip)
         raise YewuCuowu(4010, '用户名或密码错误', 401)
     if not yanzheng_mima(shuru.mima, yonghu['mima_hash']):
+        xianliu.shibai(jian)
         dao.xie_rizhi(yonghu['id'], '用户登录', 'yonghu', yonghu['id'], 'shibai',
                       f'登录失败：{shuru.yonghuming}', ip)
         raise YewuCuowu(4010, '用户名或密码错误', 401)
@@ -59,11 +80,46 @@ def denglu(shuru: DengluRuku, ip: str = '') -> dict:
         dao.xie_rizhi(yonghu['id'], '用户登录', 'yonghu', yonghu['id'],
                       'yuequan', '账号已停用', ip)
         raise YewuCuowu(CUOWU_QUANXIAN, '账号已被停用，请联系管理员', 403)
+    xianliu.chenggong(jian)
     token = chuangjian_token(yonghu)
+    shua_xin, shua_xin_guoqi = _fa_shua_xin(yonghu['id'])
     dao.xie_rizhi(yonghu['id'], '用户登录', 'yonghu', yonghu['id'],
                   'chenggong', f'角色：{yonghu["jiaose"]}', ip)
     yonghu.pop('mima_hash', None)
-    return {'token': token, 'user': yonghu}
+    return {'token': token, 'shua_xin': shua_xin,
+            'shua_xin_guoqi': shua_xin_guoqi, 'user': yonghu}
+
+
+def shuaxin(shua_xin: str, ip: str = '') -> dict:
+    """用刷新令牌换一对新令牌；旧刷新令牌立即作废（轮换）。"""
+    hashzhi = shua_xin_hash(shua_xin)
+    hang = dao.shua_xin_youxiao(hashzhi)
+    if not hang:
+        raise YewuCuowu(4010, '刷新令牌无效或已过期', 401)
+    if hang['zhuangtai'] != 'zhengchang':
+        raise YewuCuowu(CUOWU_QUANXIAN, '账号已被停用', 403)
+    yonghu = dao.yonghu_an_id(hang['yonghu_id'])
+    if not yonghu:
+        raise YewuCuowu(4010, '用户不存在', 401)
+    dao.chexiao_shua_xin(hashzhi)
+    token = chuangjian_token(yonghu)
+    xin, xin_guoqi = _fa_shua_xin(yonghu['id'])
+    yonghu.pop('mima_hash', None)
+    dao.xie_rizhi(yonghu['id'], '刷新令牌', 'yonghu', yonghu['id'],
+                  'chenggong', '访问令牌已续期', ip)
+    return {'token': token, 'shua_xin': xin,
+            'shua_xin_guoqi': xin_guoqi, 'user': yonghu}
+
+
+def tuichu(shua_xin: str, ip: str = '') -> dict:
+    """注销刷新令牌。访问令牌有效期短，到期自然失效。"""
+    hashzhi = shua_xin_hash(shua_xin)
+    hang = dao.shua_xin_youxiao(hashzhi)
+    dao.chexiao_shua_xin(hashzhi)
+    if hang:
+        dao.xie_rizhi(hang['yonghu_id'], '用户退出', 'yonghu',
+                      hang['yonghu_id'], 'chenggong', '刷新令牌已注销', ip)
+    return {'tuichu': True}
 
 
 def liechu(yonghu: dict, ye: int, meiye: int) -> dict:
