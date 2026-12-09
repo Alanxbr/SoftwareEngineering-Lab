@@ -1,0 +1,86 @@
+digraph kuozhan_a {
+  graph [rankdir=LR, splines=spline, nodesep=0.30, ranksep=0.55,
+         fontname="Microsoft YaHei", fontsize=10, pad=0.15, charset="UTF-8"];
+  node  [fontname="Microsoft YaHei", fontsize=8.5, shape=plaintext];
+  edge  [fontname="Microsoft YaHei", fontsize=8, color="#555555",
+         arrowsize=0.6, penwidth=1.0];
+
+  yonghu [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" COLOR="#888888" BGCOLOR="#F5F5F5">
+      <TR><TD BGCOLOR="#DDDDDD"><B>yonghu 用户（已有）</B></TD></TR>
+      <TR><TD ALIGN="LEFT">PK id</TD></TR>
+    </TABLE>>];
+
+  subgraph cluster_auth {
+    label="认证与配置域"; fontsize=9.5; color="#B8C7E0"; style="rounded";
+    shuaxin [label=<
+      <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" COLOR="#333333">
+        <TR><TD BGCOLOR="#EEF4FF"><B>shua_xin_lingpai</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK id</TD></TR>
+        <TR><TD ALIGN="LEFT">FK yonghu_id</TD></TR>
+        <TR><TD ALIGN="LEFT">token_hash（唯一）</TD></TR>
+        <TR><TD ALIGN="LEFT">guoqi / chexiao</TD></TR>
+      </TABLE>>];
+    pianhao [label=<
+      <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" COLOR="#333333">
+        <TR><TD BGCOLOR="#EEF4FF"><B>yonghu_pianhao</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK/FK yonghu_id</TD></TR>
+        <TR><TD ALIGN="LEFT">PK jian</TD></TR>
+        <TR><TD ALIGN="LEFT">zhi</TD></TR>
+      </TABLE>>];
+    peizhi [label=<
+      <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" COLOR="#333333">
+        <TR><TD BGCOLOR="#EEF4FF"><B>xitong_peizhi</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK jian</TD></TR>
+        <TR><TD ALIGN="LEFT">zhi / shuoming</TD></TR>
+      </TABLE>>];
+    gonggao [label=<
+      <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" COLOR="#333333">
+        <TR><TD BGCOLOR="#EEF4FF"><B>gonggao</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK id</TD></TR>
+        <TR><TD ALIGN="LEFT">biaoti / neirong</TD></TR>
+        <TR><TD ALIGN="LEFT">qiyong</TD></TR>
+      </TABLE>>];
+    shuaxin -> pianhao -> peizhi -> gonggao [style=invis];
+  }
+
+  renwu [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" COLOR="#888888" BGCOLOR="#F5F5F5">
+      <TR><TD BGCOLOR="#DDDDDD"><B>xunlian_renwu 任务（已有）</B></TD></TR>
+      <TR><TD ALIGN="LEFT">PK id</TD></TR>
+    </TABLE>>];
+
+  subgraph cluster_diaodu {
+    label="调度与通知域"; fontsize=9.5; color="#C9D6B8"; style="rounded";
+    duilie [label=<
+      <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" COLOR="#333333">
+        <TR><TD BGCOLOR="#F0F7E8"><B>diaodu_duilie</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK/FK renwu_id</TD></TR>
+        <TR><TD ALIGN="LEFT">youxian / zhuangtai</TD></TR>
+        <TR><TD ALIGN="LEFT">changshi / qishi_lunci</TD></TR>
+        <TR><TD ALIGN="LEFT">chaoshi_miao</TD></TR>
+      </TABLE>>];
+    tongzhi [label=<
+      <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" COLOR="#333333">
+        <TR><TD BGCOLOR="#F0F7E8"><B>tongzhi</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK id</TD></TR>
+        <TR><TD ALIGN="LEFT">FK yonghu_id</TD></TR>
+        <TR><TD ALIGN="LEFT">biaoti / leixing</TD></TR>
+        <TR><TD ALIGN="LEFT">yidu</TD></TR>
+      </TABLE>>];
+    renwumoban [label=<
+      <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" COLOR="#333333">
+        <TR><TD BGCOLOR="#F0F7E8"><B>renwu_moban</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK id</TD></TR>
+        <TR><TD ALIGN="LEFT">FK yonghu_id</TD></TR>
+        <TR><TD ALIGN="LEFT">mingcheng / peizhi(JSON)</TD></TR>
+      </TABLE>>];
+    duilie -> tongzhi -> renwumoban [style=invis];
+  }
+
+  yonghu -> shuaxin [arrowhead=none, label=" 1:N "];
+  yonghu -> pianhao [arrowhead=none, label=" 1:N "];
+  yonghu -> tongzhi [arrowhead=none, label=" 1:N "];
+  yonghu -> renwumoban [arrowhead=none, label=" 1:N "];
+  renwu -> duilie [arrowhead=none, label=" 1:0..1 "];
+}

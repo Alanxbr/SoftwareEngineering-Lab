@@ -1,0 +1,73 @@
+digraph jiegou {
+  graph [rankdir=TB, splines=spline, nodesep=0.42, ranksep=0.55,
+         fontname="Microsoft YaHei", fontsize=12, pad=0.25, charset="UTF-8"];
+  node  [fontname="Microsoft YaHei", fontsize=11, shape=plaintext];
+  edge  [fontname="Microsoft YaHei", fontsize=9.5, color="#333333", penwidth=1.1,
+         arrowsize=0.8];
+
+  PL [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="5" CELLPADDING="3" COLOR="#333333">
+      <TR><TD COLSPAN="5"><B>表现层（Vue 3 单页应用，29 个导航页）</B></TD></TR>
+      <TR><TD>登录注册</TD><TD>工作台</TD><TD>数据集</TD><TD>训练任务</TD><TD>参与方中心</TD></TR>
+      <TR><TD>模型对比/评估</TD><TD>隐私报表</TD><TD>版本/模板</TD><TD>实验跟踪</TD><TD>通知/报告</TD></TR>
+      <TR><TD>上传/批量</TD><TD>目录血缘</TD><TD>管理端 8 页</TD><TD>帮助/关于</TD><TD> </TD></TR>
+    </TABLE>>];
+
+  IL [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="6" CELLPADDING="3" COLOR="#333333">
+      <TR><TD COLSPAN="5"><B>接口层（FastAPI：104 个 REST 接口 + SSE）</B></TD></TR>
+      <TR><TD>JWT + 刷新令牌</TD><TD>登录限流</TD><TD>权限点 RBAC</TD>
+          <TD>参数校验</TD><TD>统一错误码</TD></TR>
+    </TABLE>>];
+
+  BL [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="5" CELLPADDING="3" COLOR="#333333">
+      <TR><TD COLSPAN="6"><B>业务逻辑层（10 个服务模块）</B></TD></TR>
+      <TR><TD>用户服务</TD><TD>数据服务</TD><TD>训练服务</TD><TD>隐私服务</TD>
+          <TD>调度服务</TD><TD>通知服务</TD></TR>
+      <TR><TD>目录血缘</TD><TD>审计服务</TD><TD>评估服务</TD><TD>系统服务</TD>
+          <TD>版本/模板</TD><TD>实验跟踪</TD></TR>
+    </TABLE>>];
+
+  DL [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="6" CELLPADDING="3" COLOR="#333333">
+      <TR><TD COLSPAN="3"><B>数据访问层</B></TD></TR>
+      <TR><TD>SQLite（20 张表）</TD><TD>参数与上传文件</TD><TD>备份文件</TD></TR>
+    </TABLE>>];
+
+  FL [label=<
+    <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="4" CELLPADDING="3" COLOR="#333333">
+      <TR><TD COLSPAN="2"><B>联邦训练与算法子系统</B></TD></TR>
+      <TR><TD>训练协调器（自研）</TD><TD>参与方客户端</TD></TR>
+      <TR><TD>多模型注册表</TD><TD>差分隐私与 RDP 会计</TD></TR>
+    </TABLE>>];
+
+  OP [label=<
+    <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="4" CELLPADDING="3" COLOR="#555555" BGCOLOR="#F7F9FC">
+      <TR><TD COLSPAN="2"><B>调度与实时子系统</B></TD></TR>
+      <TR><TD>任务队列与调度器</TD><TD>事件总线 / SSE</TD></TR>
+      <TR><TD>告警规则</TD><TD>运行指标 /metrics</TD></TR>
+    </TABLE>>];
+
+  DP [label=<
+    <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="4" CELLPADDING="3" COLOR="#555555" BGCOLOR="#F7F9FC">
+      <TR><TD COLSPAN="2"><B>数据管道</B></TD></TR>
+      <TR><TD>清洗与标准化</TD><TD>脱敏与 k-匿名</TD></TR>
+      <TR><TD>特征工程</TD><TD>数据契约</TD></TR>
+    </TABLE>>];
+
+  LOCAL [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="5" CELLPADDING="3" COLOR="#666666" BGCOLOR="#F2F2F2">
+      <TR><TD>参与方本地原始数据（不上传）</TD></TR>
+    </TABLE>>];
+
+  PL -> IL [label=" HTTP / SSE "];
+  IL -> BL [label=" 调用业务服务 "];
+  BL -> DL [label=" 读写业务数据 ", labeldistance=1.6];
+  BL -> FL [label=" 下发训练配置\n回收训练结果 ", labeldistance=1.6];
+  BL -> OP [label=" 入队 / 发布事件 / 评估告警 ", labeldistance=1.8];
+  BL -> DP [label=" 数据处理 ", labeldistance=1.6];
+  FL -> LOCAL [label=" 原始数据不出本地 ", dir=back, style=dashed, labeldistance=1.6];
+  FL -> DL [label=" 保存模型参数 ", style=dashed, labeldistance=1.6];
+  OP -> DL [label=" 队列与事件落库 ", style=dashed, labeldistance=1.6];
+}

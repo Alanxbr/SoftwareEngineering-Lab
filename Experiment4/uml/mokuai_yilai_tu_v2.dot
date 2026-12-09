@@ -1,0 +1,41 @@
+digraph yilai {
+  graph [rankdir=LR, splines=spline, nodesep=0.30, ranksep=0.75,
+         fontname="Microsoft YaHei", fontsize=11, pad=0.2, charset="UTF-8"];
+  node  [fontname="Microsoft YaHei", fontsize=10, shape=box, style="rounded",
+         color="#333333", penwidth=1.0];
+  edge  [fontname="Microsoft YaHei", fontsize=9, color="#555555",
+         arrowsize=0.7, penwidth=0.9];
+
+  IL [label="REST 接口层\n（14 个路由模块）", shape=box, style="rounded,filled",
+      fillcolor="#EEF4FF"];
+
+  UM [label="用户管理\nUM"];
+  DM [label="数据管理\nDM"];
+  FT [label="联邦训练\nFT"];
+  PP [label="隐私保护\nPP"];
+  SC [label="任务调度\nSC"];
+  NT [label="通知\nNT"];
+  CT [label="目录血统\nCT"];
+  AU [label="审计\nAU"];
+  EV [label="模型评估\nEV"];
+  AD [label="系统管理\nAD"];
+  RV [label="结果展示\nRV"];
+
+  DP [label="数据管道\nDP", style="rounded,dashed"];
+  FL [label="训练协调器\n（自研）", style="rounded,dashed"];
+
+  IL -> UM; IL -> DM; IL -> FT; IL -> PP; IL -> SC; IL -> NT;
+  IL -> CT; IL -> AU; IL -> EV; IL -> AD; IL -> RV;
+  FT -> PP [label="加噪与预算", fontsize=8];
+  SC -> FT [label="启动训练", fontsize=8];
+  SC -> NT [label="状态通知", fontsize=8];
+  EV -> FT [label="读取轮次参数", fontsize=8];
+  CT -> DM [label="字段字典", fontsize=8];
+  CT -> FT [label="任务血缘", fontsize=8];
+  AU -> AD [label="日志查询", fontsize=8];
+  NT -> UM [label="按用户推送", fontsize=8];
+  AD -> UM [label="账号管理", fontsize=8];
+  FT -> FL [label="联邦训练通信", fontsize=8];
+  DM -> DP [label="本地管道", fontsize=8];
+  RV -> FT [label="读取指标", fontsize=8];
+}

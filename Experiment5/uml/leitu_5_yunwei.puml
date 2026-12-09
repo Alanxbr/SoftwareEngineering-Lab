@@ -1,0 +1,84 @@
+@startuml
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  ArrowColor #555555
+  FontSize 10
+}
+skinparam package {
+  BackgroundColor #FAFBFC
+  BorderColor #B8C7E0
+}
+
+package "调度与运维" {
+  class DiaoduQi {
+    -jiange_miao : float
+    +qidong()
+    +tingzhi()
+    +paichu() : dict
+    -_chuli_shibai(x, renwu, jieguo)
+    -_pai_dengdai(jieguo)
+  }
+  class DuilieFuwu {
+    +paidui(yonghu, renwu_id, shuru, ip) : dict
+    +duilie_liechu(yonghu, zhuangtai) : list
+    +quxiao_paidui(yonghu, renwu_id, ip) : dict
+  }
+  class GaojingFuwu {
+    +zhibiao_zhi(ming) : float
+    +pinggu(yonghu) : dict
+    +chuangjian(yonghu, shuru) : dict
+  }
+  class BanbenFuwu {
+    +zhuce(yonghu, shuru) : dict
+    +liechu(yonghu, renwu_id) : list
+    +duibi(yonghu, ids) : dict
+  }
+  class ShiyanFuwu {
+    +chuangjian(yonghu, shuru) : dict
+    +duibi(yonghu, ids) : dict
+  }
+  class TongzhiFuwu {
+    +fabu(yonghu_id, biaoti, neirong, leixing)
+    +liechu(yonghu, ye, meiye) : dict
+  }
+  class XitongFuwu {
+    +zijian() : dict
+    +peizhi_liechu() : list
+  }
+}
+
+package "算法与数据" {
+  class MoxingZhuce {
+    +chuangjian(leixing, zhongzi)
+    +ke_julei(leixing) : bool
+  }
+  class ShujuGuandao {
+    +yunxing_liucheng(X, y, ziduan, peizhi)
+    +chuli_wenjian(lujing, geshi, peizhi)
+  }
+  class TezhengGongcheng {
+    +yunxing_tezheng(X, y, ziduan, peizhi)
+    +jiancha_qiyue(hang, qiyue)
+  }
+  class PingguFuwu {
+    +pinggu_lunci(yonghu, renwu_id, lunci) : dict
+    +pinggu_zonglan(yonghu, renwu_id) : dict
+  }
+  class KuaijiFuwu {
+    +lap_rdp(alpha, mingan_du, chidu)
+    +zuijia_alpha(lunshu, ...) : dict
+  }
+}
+
+DuilieFuwu --> DiaoduQi
+GaojingFuwu --> XitongFuwu
+BanbenFuwu --> PingguFuwu
+ShiyanFuwu --> BanbenFuwu
+PingguFuwu --> MoxingZhuce
+TezhengGongcheng --> ShujuGuandao
+KuaijiFuwu --> MoxingZhuce
+@enduml

@@ -1,0 +1,68 @@
+digraph kuozhan_b {
+  graph [rankdir=LR, splines=spline, nodesep=0.30, ranksep=0.55,
+         fontname="Microsoft YaHei", fontsize=10, pad=0.15, charset="UTF-8"];
+  node  [fontname="Microsoft YaHei", fontsize=8.5, shape=plaintext];
+  edge  [fontname="Microsoft YaHei", fontsize=8, color="#555555",
+         arrowsize=0.6, penwidth=1.0];
+
+  yonghu [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" COLOR="#888888" BGCOLOR="#F5F5F5">
+      <TR><TD BGCOLOR="#DDDDDD"><B>yonghu 用户（已有）</B></TD></TR>
+      <TR><TD ALIGN="LEFT">PK id</TD></TR>
+    </TABLE>>];
+  renwu [label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" COLOR="#888888" BGCOLOR="#F5F5F5">
+      <TR><TD BGCOLOR="#DDDDDD"><B>xunlian_renwu 任务（已有）</B></TD></TR>
+      <TR><TD ALIGN="LEFT">PK id</TD></TR>
+    </TABLE>>];
+
+  subgraph cluster_banben {
+    label="版本与实验域"; fontsize=9.5; color="#E0C9C9"; style="rounded";
+    banben [label=<
+      <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" COLOR="#333333">
+        <TR><TD BGCOLOR="#FBF0F0"><B>moxing_banben</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK id</TD></TR>
+        <TR><TD ALIGN="LEFT">FK renwu_id</TD></TR>
+        <TR><TD ALIGN="LEFT">lunci_hao / mingcheng</TD></TR>
+        <TR><TD ALIGN="LEFT">canshu_wenjian / 指标</TD></TR>
+      </TABLE>>];
+    shiyan [label=<
+      <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" COLOR="#333333">
+        <TR><TD BGCOLOR="#FBF0F0"><B>shiyan</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK id</TD></TR>
+        <TR><TD ALIGN="LEFT">FK yonghu_id</TD></TR>
+        <TR><TD ALIGN="LEFT">canshu / zhibiao(JSON)</TD></TR>
+        <TR><TD ALIGN="LEFT">biaoqian</TD></TR>
+      </TABLE>>];
+    banben -> shiyan [style=invis];
+  }
+
+  subgraph cluster_gaojing {
+    label="告警域"; fontsize=9.5; color="#E6D2A8"; style="rounded";
+    guize [label=<
+      <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" COLOR="#333333">
+        <TR><TD BGCOLOR="#FBF6EC"><B>gaojing_guize</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK id</TD></TR>
+        <TR><TD ALIGN="LEFT">zhibiao / bijiao / yuzhi</TD></TR>
+        <TR><TD ALIGN="LEFT">jibie / qiyong</TD></TR>
+      </TABLE>>];
+    jilu [label=<
+      <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" COLOR="#333333">
+        <TR><TD BGCOLOR="#FBF6EC"><B>gaojing_jilu</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK id</TD></TR>
+        <TR><TD ALIGN="LEFT">FK guize_id</TD></TR>
+        <TR><TD ALIGN="LEFT">zhibiao_zhi / xiaoxi</TD></TR>
+      </TABLE>>];
+    tongzhimoban [label=<
+      <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" COLOR="#333333">
+        <TR><TD BGCOLOR="#FBF6EC"><B>tongzhi_moban</B></TD></TR>
+        <TR><TD ALIGN="LEFT">PK id</TD></TR>
+        <TR><TD ALIGN="LEFT">biaoti / neirong / leixing</TD></TR>
+      </TABLE>>];
+    jilu -> tongzhimoban [style=invis];
+  }
+
+  renwu -> banben [arrowhead=none, label=" 1:N "];
+  yonghu -> shiyan [arrowhead=none, label=" 1:N "];
+  guize -> jilu [arrowhead=none, label=" 1:N "];
+}
