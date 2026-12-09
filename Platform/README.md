@@ -31,7 +31,7 @@ Platform/
 │   ├── deps.py             登录态、角色校验、客户端 IP
 │   ├── xiangying.py        统一响应结构 {code, message, data}
 │   ├── seed.py             首次启动写入演示账号、数据集与训练任务（带版本升级）
-│   ├── routers/            HTTP 接口层（9 个路由模块，54 个业务接口，另含首页 1 条）
+│   ├── routers/            HTTP 接口层（14 个路由模块，104 个业务接口，另含首页 1 条）
 │   ├── services/           业务层（用户、数据、训练、隐私、管理、系统）
 │   ├── federated/          联邦训练：模型、数据合成、本地模拟、协调器
 │   ├── ml/                 多模型：逻辑回归、宽 MLP、决策树、CNN、注册表与超参
@@ -107,6 +107,8 @@ pip install -r requirements-dev.txt
 python -m unittest discover -s tests -t .
 python tests/jicheng_ceshi.py
 python tests/bianti_ceshi.py
+python tests/performance_check.py
+python tests/e2e_check.py
 ```
 
 命令行客户端：
@@ -141,6 +143,21 @@ python -m cli.pingtai privacy 1
 | `#/admin/config` | 系统配置 | 管理员 | 并发上限、备份保留、日志保留 |
 | `#/admin/schedule` | 调度面板 | 管理员 | 指标、任务状态分布、原始指标文本 |
 | `#/help` | 帮助中心 | 全部 | 常见问题与页面导航 |
+| `#/evaluation` | 模型评估 | 有权限用户 | 逐轮离线评估、混淆矩阵 |
+| `#/versions` | 模型版本 | 全部 | 版本登记、对比与删除 |
+| `#/templates` | 任务模板 | 全部 | 保存/应用模板 |
+| `#/experiments` | 实验跟踪 | 全部 | 参数、指标与横向对比 |
+| `#/contracts` | 数据契约 | 提供方、管理员 | 契约编辑与违规明细 |
+| `#/inference` | 模型推理 | 全部 | 选择版本、8 维特征预测 |
+| `#/reports` | 训练报告 | 全部 | 内嵌 SVG 曲线的 HTML 报告 |
+| `#/compare` | 任务对比 | 全部 | 多任务指标与曲线对比 |
+| `#/uploads` | 数据文件 | 提供方、管理员 | 上传、预览、删除本地文件 |
+| `#/batch` | 批量操作 | 全部 | 批量登记数据集、批量评估 |
+| `#/notifications` | 通知中心 | 全部 | 未读、已读与清空 |
+| `#/admin/alerts` | 告警规则 | 管理员 | 阈值规则、评估与触发记录 |
+| `#/admin/audit` | 审计日志 | 管理员 | 日志统计与 CSV 导出 |
+| `#/admin/diagnose` | 系统诊断 | 管理员 | 数据库/目录/任务自检 |
+| `#/admin/notice-templates` | 通知模板 | 管理员 | 模板 CRUD 与变量预览 |
 
 实现要点：
 
