@@ -31,9 +31,14 @@ Platform/
 │   ├── deps.py             登录态、角色校验、客户端 IP
 │   ├── xiangying.py        统一响应结构 {code, message, data}
 │   ├── seed.py             首次启动写入演示账号、数据集与训练任务（带版本升级）
-│   ├── routers/            HTTP 接口层（7 个路由模块，31 个业务接口，另含首页 1 条）
+│   ├── routers/            HTTP 接口层（8 个路由模块，42 个业务接口，另含首页 1 条）
 │   ├── services/           业务层（用户、数据、训练、隐私、管理、系统）
-│   └── federated/          联邦训练：模型、数据合成、本地模拟、协调器
+│   ├── federated/          联邦训练：模型、数据合成、本地模拟、协调器
+│   ├── ml/                 多模型：逻辑回归、宽 MLP、决策树、CNN、注册表与超参
+│   ├── pipeline/           数据管道：读取、清洗、标准化、脱敏、质量报告
+│   ├── privacy/            RDP 隐私会计
+│   └── realtime/           事件总线与 SSE 进度推送
+├── cli/                    命令行客户端（python -m cli.pingtai）
 ├── frontend/               单页前端（由 FastAPI 直接托管）
 │   ├── index.html
 │   ├── css/app.css         设计变量与全部样式（类名沿用拼音命名）
@@ -96,6 +101,15 @@ PINGTAI_SHUJU=D:/tmp/pingtai_data python main.py
 pip install -r requirements-dev.txt
 python -m unittest discover -s tests -t .
 python tests/jicheng_ceshi.py
+python tests/bianti_ceshi.py
+```
+
+命令行客户端：
+
+```bash
+python -m cli.pingtai login --user admin --password admin123
+python -m cli.pingtai tasks list
+python -m cli.pingtai privacy 1
 ```
 
 ## 四、前端页面
@@ -115,6 +129,13 @@ python tests/jicheng_ceshi.py
 | `#/admin/logs` | 系统日志 | 管理员 | 按类型/结果/用户/时间过滤、分页 |
 | `#/admin/backups` | 数据备份 | 管理员 | 创建备份、备份列表、授权下载 |
 | `#/about` | 关于平台 | 全部 | 技术栈、模型结构、隐私机制、角色说明 |
+| `#/datasets/:id` | 数据集详情 | 全部 | 元信息、字段清单、校验结论 |
+| `#/models` | 模型对比 | 全部 | 模型注册表、两个任务的结果对比 |
+| `#/privacy` | 隐私报表 | 有权限用户 | RDP 会计上界与 α-ε 曲线 |
+| `#/admin/import` | 用户导入 | 管理员 | CSV 导出、批量导入与失败明细 |
+| `#/admin/config` | 系统配置 | 管理员 | 并发上限、备份保留、日志保留 |
+| `#/admin/schedule` | 调度面板 | 管理员 | 指标、任务状态分布、原始指标文本 |
+| `#/help` | 帮助中心 | 全部 | 常见问题与页面导航 |
 
 实现要点：
 
