@@ -574,3 +574,30 @@ body {
   border-radius: 999px; padding: 3px 10px; font-size: 12px;
   font-family: Consolas, monospace;
 }
+
+
+/* ---------- 通知中心 / 评估 / 运维页面 ---------- */
+.tongzhi-lie { display: flex; flex-direction: column; }
+.tongzhi-xiang {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 12px 6px; border-bottom: 1px dashed var(--bian, #e3e9f2);
+}
+.tongzhi-xiang:last-child { border-bottom: none; }
+.tongzhi-xiang.yidu { opacity: 0.55; }
+.tongzhi-xiang .tubiao { font-size: 18px; }
+.tongzhi-xiang .shen { flex: 1; }
+.tongzhi-xiang .tou { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.ke-dian { cursor: pointer; }
+.ke-dian:hover { background: #f7f9fc; }
+.juzhen { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 12px; margin-top: 6px; }
+
+
+/* ---------- 推理 / 报告 / 对比 / 诊断 ---------- */
+.tezheng-shu { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.baogao-kuang { border: 1px solid var(--bian, #e3e9f2); border-radius: 12px; padding: 16px; }
+.baogao-kuang h1 { font-size: 20px; margin: 4px 0; }
+.baogao-kuang h2 { font-size: 15px; margin: 18px 0 6px; }
+.baogao-kuang .ka { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+.baogao-kuang .k { flex: 1; min-width: 150px; background: #f7f9fc; border-radius: 10px; padding: 10px 14px; }
+.baogao-kuang .k b { display: block; font-size: 20px; margin-top: 4px; }
+.baogao-kuang svg { width: 100%; height: auto; }
